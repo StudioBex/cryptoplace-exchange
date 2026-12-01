@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pornchatcentral.com/sitemap.php

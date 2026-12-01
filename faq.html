@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQ – CryptoPlace Exchange</title>
+  <meta name="description" content="Frequently asked questions about CryptoPlace Exchange.">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .faq-item { background:var(--card); border-radius:10px; margin-bottom:1rem; overflow:hidden; }
+    .faq-question { padding:1.2rem 1.5rem; cursor:pointer; font-weight:600; display:flex; justify-content:space-between; }
+    .faq-answer { padding:0 1.5rem 1.2rem; color:#cbd5e1; display:none; }
+    .faq-item.open .faq-answer { display:block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">CryptoPlace</div>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/how-it-works.html">How it works</a>
+      <a href="/supported-coins.html">Coins</a>
+      <a href="/faq.html">FAQ</a>
+      <a href="/security.html">Security</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <h1>Frequently Asked Questions</h1>
+
+    <div class="faq-item">
+      <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">What is CryptoPlace Exchange? <span>+</span></div>
+      <div class="faq-answer">CryptoPlace is a secure platform for buying, selling, and trading cryptocurrencies.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">Is CryptoPlace safe? <span>+</span></div>
+      <div class="faq-answer">Yes. We use cold storage, encryption, and two-factor authentication to protect your funds and data.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">How do I buy crypto? <span>+</span></div>
+      <div class="faq-answer">Create an account, deposit funds, select the coin you want, and confirm the trade.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">What fees do you charge? <span>+</span></div>
+      <div class="faq-answer">Fees are transparent and shown before you confirm any transaction.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">How long do withdrawals take? <span>+</span></div>
+      <div class="faq-answer">Most crypto withdrawals are processed within minutes.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">Do you support mobile? <span>+</span></div>
+      <div class="faq-answer">Yes, the platform works on both desktop and mobile browsers.</div>
+    </div>
+  </div>
+
+  <footer>
+    <div style="margin-bottom:0.8rem;">
+      <a href="/terms.html">Terms</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/contact.html">Contact</a>
+    </div>
+    © 2026 CryptoPlace Exchange. All rights reserved.
+  </footer>
+</body>
+</html>
