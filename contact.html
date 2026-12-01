@@ -23,13 +23,25 @@
 
   <div class="container">
     <h1>Contact Us</h1>
-    <p>Have questions? Reach out and we’ll get back to you as soon as possible.</p>
+    <p>Have questions? Send us a message and we’ll get back to you.</p>
 
-    <h2>Email</h2>
-    <p>support@cryptoplace.exchange</p>
+    <form action="https://formspree.io/f/xkjrylyn" method="POST" style="max-width:500px; margin-top:2rem;">
+      <div style="margin-bottom:1rem;">
+        <label for="name">Name</label><br>
+        <input type="text" name="name" id="name" required style="width:100%; padding:0.6rem; border-radius:6px; border:1px solid #334155; background:#1e293b; color:#fff;">
+      </div>
+      <div style="margin-bottom:1rem;">
+        <label for="email">Email</label><br>
+        <input type="email" name="email" id="email" required style="width:100%; padding:0.6rem; border-radius:6px; border:1px solid #334155; background:#1e293b; color:#fff;">
+      </div>
+      <div style="margin-bottom:1rem;">
+        <label for="message">Message</label><br>
+        <textarea name="message" id="message" rows="5" required style="width:100%; padding:0.6rem; border-radius:6px; border:1px solid #334155; background:#1e293b; color:#fff;"></textarea>
+      </div>
+      <button type="submit" class="btn" style="border:none; cursor:pointer;">Send Message</button>
+    </form>
 
-    <h2>Note</h2>
-    <p>The platform is currently in development. Full support will be available after launch.</p>
+    <p style="margin-top:2rem; color:#94a3b8;">Or email us directly at support@cryptoplace.exchange</p>
   </div>
 
   <footer>
