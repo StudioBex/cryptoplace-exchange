@@ -84,45 +84,52 @@
 
   <script>
 async function loadMarketData() {
-  const proxy = 'https://corsproxy.io/?';
   try {
-    const priceUrl = 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true';
-    const res = await fetch(proxy + encodeURIComponent(priceUrl));
-    if (!res.ok) throw new Error('rate limit');
-    const data = await res.json();
+    // Prețuri de pe Binance
+    const symbols = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT'];
+    const promises = symbols.map(s => 
+      fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${s}`).then(r => r.json())
+    );
+    const [btc, eth, sol] = await Promise.all(promises);
 
-    document.getElementById('btc-price').textContent = '$' + data.bitcoin.usd.toLocaleString();
-    document.getElementById('btc-change').innerHTML = formatChange(data.bitcoin.usd_24h_change);
+    // Bitcoin
+    document.getElementById('btc-price').textContent = '$' + parseFloat(btc.lastPrice).toLocaleString(undefined, {maximumFractionDigits: 0});
+    document.getElementById('btc-change').innerHTML = formatChange(parseFloat(btc.priceChangePercent));
 
-    document.getElementById('eth-price').textContent = '$' + data.ethereum.usd.toLocaleString();
-    document.getElementById('eth-change').innerHTML = formatChange(data.ethereum.usd_24h_change);
+    // Ethereum
+    document.getElementById('eth-price').textContent = '$' + parseFloat(eth.lastPrice).toLocaleString(undefined, {maximumFractionDigits: 0});
+    document.getElementById('eth-change').innerHTML = formatChange(parseFloat(eth.priceChangePercent));
 
-    document.getElementById('sol-price').textContent = '$' + data.solana.usd.toLocaleString();
-    document.getElementById('sol-change').innerHTML = formatChange(data.solana.usd_24h_change);
+    // Solana
+    document.getElementById('sol-price').textContent = '$' + parseFloat(sol.lastPrice).toLocaleString(undefined, {maximumFractionDigits: 2});
+    document.getElementById('sol-change').innerHTML = formatChange(parseFloat(sol.priceChangePercent));
 
-    const globalUrl = 'https://api.coingecko.com/api/v3/global';
-    const gRes = await fetch(proxy + encodeURIComponent(globalUrl));
-    const g = await gRes.json();
-    const cap = g.data.total_market_cap.usd;
-    document.getElementById('global-cap').textContent = '$' + (cap / 1e12).toFixed(2) + 'T';
-    document.getElementById('global-change').innerHTML = formatChange(g.data.market_cap_change_percentage_24h_usd);
+    // Global Market Cap (aproximativ din CoinGecko, dacă pică rămâne Unavailable)
+    try {
+      const gRes = await fetch('https://api.coingecko.com/api/v3/global');
+      const g = await gRes.json();
+      const cap = g.data.total_market_cap.usd;
+      document.getElementById('global-cap').textContent = '$' + (cap / 1e12).toFixed(2) + 'T';
+      document.getElementById('global-change').innerHTML = formatChange(g.data.market_cap_change_percentage_24h_usd);
+    } catch {
+      document.getElementById('global-cap').textContent = '—';
+    }
   } catch (e) {
     document.getElementById('btc-price').textContent = 'Unavailable';
     document.getElementById('eth-price').textContent = 'Unavailable';
     document.getElementById('sol-price').textContent = 'Unavailable';
-    document.getElementById('global-cap').textContent = 'Unavailable';
   }
 }
 
 function formatChange(change) {
-  if (change == null) return '';
+  if (isNaN(change)) return '';
   const color = change >= 0 ? '#10b981' : '#ef4444';
   const sign = change >= 0 ? '+' : '';
   return `<span style="color:${color}">${sign}${change.toFixed(2)}%</span>`;
 }
 
 loadMarketData();
-setInterval(loadMarketData, 90000);
+setInterval(loadMarketData, 60000);
 </script>
 </body>
 </html>
