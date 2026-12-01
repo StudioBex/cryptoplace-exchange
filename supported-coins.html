@@ -14,6 +14,9 @@
       <a href="/">Home</a>
       <a href="/how-it-works.html">How it works</a>
       <a href="/supported-coins.html">Coins</a>
+      <a href="/fees.html">Fees</a>
+      <a href="/roadmap.html">Roadmap</a>
+      <a href="/early-access.html">Early Access</a>
       <a href="/faq.html">FAQ</a>
       <a href="/security.html">Security</a>
       <a href="/about.html">About</a>
@@ -23,17 +26,10 @@
 
   <div class="container">
     <h1>Supported Coins</h1>
-    <p>CryptoPlace will support major cryptocurrencies at launch.</p>
+    <p>CryptoPlace will support major cryptocurrencies at launch. Live prices below.</p>
 
-    <h2>Planned coins</h2>
-    <ul>
-      <li>Bitcoin (BTC)</li>
-      <li>Ethereum (ETH)</li>
-      <li>USDT (Tether)</li>
-      <li>And more coming soon</li>
-    </ul>
-
-    <p>The full list with trading pairs will be available when the platform goes live.</p>
+    <div id="coins-table" style="margin-top:2rem;"></div>
+    <p style="margin-top:1.5rem; color:#94a3b8; font-size:0.9rem;">Full trading pairs and more coins will be available at launch. Data from CoinGecko.</p>
   </div>
 
   <footer>
@@ -42,5 +38,41 @@
     <a href="/contact.html">Contact</a>
     <p>© 2026 CryptoPlace Exchange</p>
   </footer>
+
+  <script>
+    async function loadCoins() {
+      const ids = 'bitcoin,ethereum,tether,solana,ripple,cardano,dogecoin,polkadot';
+      const res = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`);
+      const data = await res.json();
+      
+      const names = {
+        bitcoin: 'Bitcoin (BTC)',
+        ethereum: 'Ethereum (ETH)',
+        tether: 'Tether (USDT)',
+        solana: 'Solana (SOL)',
+        ripple: 'XRP',
+        cardano: 'Cardano (ADA)',
+        dogecoin: 'Dogecoin (DOGE)',
+        polkadot: 'Polkadot (DOT)'
+      };
+      
+      let html = '<div style="display:grid; gap:0.8rem;">';
+      for (const [id, info] of Object.entries(data)) {
+        const change = info.usd_24h_change;
+        const color = change >= 0 ? '#10b981' : '#ef4444';
+        html += `
+          <div class="card" style="display:flex; justify-content:space-between; align-items:center; padding:1rem 1.2rem;">
+            <div><strong>${names[id] || id}</strong></div>
+            <div style="text-align:right;">
+              <div>$${info.usd.toLocaleString()}</div>
+              <div style="color:${color}; font-size:0.9rem;">${change >= 0 ? '+' : ''}${change.toFixed(2)}%</div>
+            </div>
+          </div>`;
+      }
+      html += '</div>';
+      document.getElementById('coins-table').innerHTML = html;
+    }
+    loadCoins();
+  </script>
 </body>
 </html>
