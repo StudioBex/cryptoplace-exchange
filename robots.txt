@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://pornchatcentral.com/sitemap.php
+Sitemap: https://cryptoplace.exchange/sitemap.xml
