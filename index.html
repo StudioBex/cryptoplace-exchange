@@ -184,7 +184,7 @@ async function loadMarket() {
         <tbody>
     `;
 
-    coins.slice(0, 50).forEach((coin, i) => {
+    coins.slice(0, 100).forEach((coin, i) => {
       const q = coin.quotes?.USD || {};
       const change = q.percent_change_24h || 0;
       const color = change >= 0 ? '#22c55e' : '#ef4444';
