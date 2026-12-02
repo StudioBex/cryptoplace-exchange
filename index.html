@@ -188,7 +188,8 @@ async function loadNews() {
 loadNews();
 </script>
 
-async function loadMarketTable() {
+<script>
+  async function loadMarketTable() {
   const el = document.getElementById('market-table');
   try {
     const res = await fetch('https://api.coinpaprika.com/v1/tickers?quotes=USD&limit=15');
@@ -225,5 +226,6 @@ async function loadMarketTable() {
   }
 }
 loadMarketTable();
+  </script>
 </body>
 </html>
