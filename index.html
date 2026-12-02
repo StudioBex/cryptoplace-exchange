@@ -188,88 +188,42 @@ async function loadNews() {
 loadNews();
 </script>
 
-<script>
-async function loadMarket() {
-  const container = document.getElementById('market-table');
-  const gainersEl = document.getElementById('gainers');
-  const losersEl = document.getElementById('losers');
-  if (!container) return;
-
+async function loadMarketTable() {
+  const el = document.getElementById('market-table');
   try {
-    const res = await fetch('https://api.coinpaprika.com/v1/tickers?quotes=USD&limit=100');
-    if (!res.ok) throw new Error('API error');
-    const coins = await res.json();
+    const symbols = ['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','ADAUSDT','DOGEUSDT','AVAXUSDT','DOTUSDT','LINKUSDT'];
+    const promises = symbols.map(s => fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${s}`).then(r => r.json()));
+    const data = await Promise.all(promises);
 
-// Global stats
-const totalMcap = coins.reduce((s, c) => s + (c.quotes?.USD?.market_cap || 0), 0);
-const totalVol = coins.reduce((s, c) => s + (c.quotes?.USD?.volume_24h || 0), 0);
-const btc = coins.find(c => c.symbol === 'BTC');
-const btcDom = btc && totalMcap ? ((btc.quotes?.USD?.market_cap || 0) / totalMcap * 100) : 0;
+    let html = `<table style="width:100%; border-collapse:collapse; background:#1e293b; border-radius:8px; overflow:hidden; font-size:14px;">
+      <thead><tr style="background:#0f172a; text-align:left;">
+        <th style="padding:12px;">#</th>
+        <th style="padding:12px;">Coin</th>
+        <th style="padding:12px;">Price</th>
+        <th style="padding:12px;">24h</th>
+        <th style="padding:12px;">Volume</th>
+      </tr></thead><tbody>`;
 
-document.getElementById('mcap').textContent = '$' + (totalMcap / 1e12).toFixed(2) + 'T';
-document.getElementById('vol').textContent = '$' + (totalVol / 1e9).toFixed(1) + 'B';
-document.getElementById('dom').textContent = btcDom.toFixed(1) + '%';
-    
-    // Tabel principal
-    let html = `
-      <table style="width:100%; border-collapse:collapse; background:#1e293b; border-radius:8px; overflow:hidden; font-size:14px;">
-        <thead>
-          <tr style="background:#0f172a; text-align:left;">
-            <th style="padding:12px;">#</th>
-            <th style="padding:12px;">Coin</th>
-            <th style="padding:12px;">Price</th>
-            <th style="padding:12px;">24h</th>
-            <th style="padding:12px;">Volume</th>
-          </tr>
-        </thead>
-        <tbody>
-    `;
-
-    coins.slice(0, 100).forEach((coin, i) => {
-      const q = coin.quotes?.USD || {};
-      const change = q.percent_change_24h || 0;
+    data.forEach((c, i) => {
+      const name = c.symbol.replace('USDT','');
+      const price = parseFloat(c.lastPrice).toLocaleString(undefined, {maximumFractionDigits: name === 'BTC' ? 0 : 2});
+      const change = parseFloat(c.priceChangePercent);
       const color = change >= 0 ? '#22c55e' : '#ef4444';
-      const price = Number(q.price || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
-      const volume = Number(q.volume_24h || 0).toLocaleString();
-
-      html += `
-        <tr style="border-top:1px solid #334155;">
-          <td style="padding:12px;">${i + 1}</td>
-          <td style="padding:12px;"><a href="/coin.html?symbol=${coin.symbol}" style="color:inherit; text-decoration:none;">${coin.name} <span style="color:#94a3b8;">${coin.symbol}</span></a></td>
-          <td style="padding:12px;">$${price}</td>
-          <td style="padding:12px; color:${color};">${change.toFixed(2)}%</td>
-          <td style="padding:12px;">$${volume}</td>
-        </tr>
-      `;
+      const vol = (parseFloat(c.quoteVolume) / 1e6).toFixed(1) + 'M';
+      html += `<tr style="border-top:1px solid #334155;">
+        <td style="padding:12px;">${i+1}</td>
+        <td style="padding:12px;"><a href="/coin.html?symbol=${name}" style="color:inherit; text-decoration:none;">${name}</a></td>
+        <td style="padding:12px;">$${price}</td>
+        <td style="padding:12px; color:${color};">${change.toFixed(2)}%</td>
+        <td style="padding:12px;">$${vol}</td>
+      </tr>`;
     });
     html += '</tbody></table>';
-    container.innerHTML = html;
-
-    // Gainers & Losers
-    const sorted = [...coins].sort((a, b) => (b.quotes?.USD?.percent_change_24h || 0) - (a.quotes?.USD?.percent_change_24h || 0));
-    const topGainers = sorted.slice(0, 5);
-    const topLosers = sorted.slice(-5).reverse();
-
-    function renderList(list) {
-      return list.map(c => {
-        const ch = c.quotes?.USD?.percent_change_24h || 0;
-        const col = ch >= 0 ? '#22c55e' : '#ef4444';
-        return `<div style="padding:8px 0; border-bottom:1px solid #334155; display:flex; justify-content:space-between;">
-          <span>${c.name} <span style="color:#94a3b8;">${c.symbol}</span></span>
-          <span style="color:${col};">${ch.toFixed(2)}%</span>
-        </div>`;
-      }).join('');
-    }
-
-    if (gainersEl) gainersEl.innerHTML = renderList(topGainers);
-    if (losersEl) losersEl.innerHTML = renderList(topLosers);
-
-  } catch (err) {
-    console.error(err);
-    container.innerHTML = '<p>Market data unavailable.</p>';
+    el.innerHTML = html;
+  } catch (e) {
+    el.innerHTML = '<p>Market data unavailable.</p>';
   }
 }
-loadMarket();
-</script>
+loadMarketTable();
 </body>
 </html>
