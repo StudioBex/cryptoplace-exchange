@@ -160,14 +160,15 @@ async function loadNews() {
 loadNews();
 </script>
 <script>
+<script>
 async function loadMarket() {
   const container = document.getElementById('market-table');
   try {
-    const res = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&sparkline=true&price_change_percentage=24h');
+    const res = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=50&sparkline=true&price_change_percentage=24h');
     const coins = await res.json();
 
     let html = `
-      <table style="width:100%; border-collapse:collapse; background:#1e293b; border-radius:8px; overflow:hidden;">
+      <table style="width:100%; border-collapse:collapse; background:#1e293b; border-radius:8px; overflow:hidden; font-size:14px;">
         <thead>
           <tr style="background:#0f172a; text-align:left;">
             <th style="padding:12px;">#</th>
@@ -182,20 +183,27 @@ async function loadMarket() {
     `;
 
     coins.forEach((coin, i) => {
-      const change = coin.price_change_percentage_24h;
+      const change = coin.price_change_percentage_24h || 0;
       const color = change >= 0 ? '#22c55e' : '#ef4444';
-      const spark = coin.sparkline_in_7d?.price || [];
-      const sparkPoints = spark.map((p, idx) => `${idx},${100 - ((p - Math.min(...spark)) / (Math.max(...spark) - Math.min(...spark) || 1)) * 100}`).join(' ');
+      const spark = (coin.sparkline_in_7d?.price || []).slice(-48); // ultimele puncte
+      const min = Math.min(...spark);
+      const max = Math.max(...spark);
+      const range = max - min || 1;
+      const points = spark.map((p, idx) => {
+        const x = (idx / (spark.length - 1)) * 100;
+        const y = 28 - ((p - min) / range) * 24;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
 
       html += `
         <tr style="border-top:1px solid #334155;">
           <td style="padding:12px;">${i + 1}</td>
-          <td style="padding:12px;"><img src="${coin.image}" width="20" style="vertical-align:middle; margin-right:8px;"> ${coin.name} <span style="color:#94a3b8;">${coin.symbol.toUpperCase()}</span></td>
+          <td style="padding:12px;"><img src="${coin.image}" width="20" style="vertical-align:middle; margin-right:8px; border-radius:50%;"> ${coin.name} <span style="color:#94a3b8;">${coin.symbol.toUpperCase()}</span></td>
           <td style="padding:12px;">$${coin.current_price.toLocaleString()}</td>
-          <td style="padding:12px; color:${color};">${change?.toFixed(2)}%</td>
+          <td style="padding:12px; color:${color};">${change.toFixed(2)}%</td>
           <td style="padding:12px;">
             <svg width="100" height="30" style="display:block;">
-              <polyline fill="none" stroke="${color}" stroke-width="2" points="${sparkPoints}"/>
+              <polyline fill="none" stroke="${color}" stroke-width="1.8" points="${points}" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </td>
           <td style="padding:12px;">$${coin.total_volume.toLocaleString()}</td>
