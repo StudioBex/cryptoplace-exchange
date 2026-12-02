@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coin | CryptoPlace</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="header"></div>
+  <script src="/header.js"></script>
+
+  <main style="max-width:900px; margin:2rem auto; padding:0 1rem;">
+    <div id="coin-content">Loading...</div>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const symbol = (params.get('symbol') || 'BTC').toUpperCase();
+
+    async function loadCoin() {
+      try {
+        const list = await fetch('https://api.coinpaprika.com/v1/tickers?quotes=USD').then(r => r.json());
+        const coin = list.find(c => c.symbol === symbol);
+        if (!coin) {
+          document.getElementById('coin-content').innerHTML = '<p>Coin not found.</p>';
+          return;
+        }
+        const q = coin.quotes?.USD || {};
+        const change = q.percent_change_24h || 0;
+        const color = change >= 0 ? '#22c55e' : '#ef4444';
+        document.getElementById('coin-content').innerHTML = `
+          <h1>${coin.name} (${coin.symbol})</h1>
+          <p style="font-size:2rem;">$${Number(q.price||0).toLocaleString()}</p>
+          <p style="color:${color}; font-size:1.2rem;">${change.toFixed(2)}% (24h)</p>
+          <p>Market Cap: $${Number(q.market_cap||0).toLocaleString()}</p>
+          <p>24h Volume: $${Number(q.volume_24h||0).toLocaleString()}</p>
+          <p>Rank: #${coin.rank}</p>
+          <p style="margin-top:2rem;"><a href="/" class="btn">← Back to Market</a></p>
+        `;
+        document.title = coin.name + ' | CryptoPlace';
+      } catch (e) {
+        document.getElementById('coin-content').innerHTML = '<p>Error loading data.</p>';
+      }
+    }
+    loadCoin();
+  </script>
+</body>
+</html>
