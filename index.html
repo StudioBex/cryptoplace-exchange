@@ -195,28 +195,28 @@ async function loadMarketTable() {
     if (!res.ok) throw new Error();
     const data = await res.json();
 
-    let html = `<table style="width:100%; border-collapse:collapse; background:#1e293b; border-radius:8px; overflow:hidden; font-size:14px;">
-      <thead><tr style="background:#0f172a; text-align:left;">
-        <th style="padding:12px;">#</th>
-        <th style="padding:12px;">Coin</th>
-        <th style="padding:12px;">Price</th>
-        <th style="padding:12px;">24h</th>
-        <th style="padding:12px;">Volume</th>
-      </tr></thead><tbody>`;
+    let html = '<table style="width:100%; border-collapse:collapse; background:#1e293b; border-radius:8px; overflow:hidden; font-size:14px;">' +
+      '<thead><tr style="background:#0f172a; text-align:left;">' +
+      '<th style="padding:12px;">#</th>' +
+      '<th style="padding:12px;">Coin</th>' +
+      '<th style="padding:12px;">Price</th>' +
+      '<th style="padding:12px;">24h</th>' +
+      '<th style="padding:12px;">Volume</th>' +
+      '</tr></thead><tbody>';
 
     data.forEach((c, i) => {
-      const q = c.quotes?.USD || {};
+      const q = c.quotes && c.quotes.USD ? c.quotes.USD : {};
       const change = q.percent_change_24h || 0;
       const color = change >= 0 ? '#22c55e' : '#ef4444';
-      const price = Number(q.price || 0).toLocaleString(undefined, { maximumFractionDigits: q.price > 1 ? 2 : 6 });
+      const price = Number(q.price || 0).toLocaleString(undefined, { maximumFractionDigits: (q.price || 0) > 1 ? 2 : 6 });
       const vol = ((q.volume_24h || 0) / 1e6).toFixed(1) + 'M';
-      html += `<tr style="border-top:1px solid #334155;">
-        <td style="padding:12px;">${i+1}</td>
-        <td style="padding:12px;"><a href="/coin.html?symbol=${c.symbol}" style="color:inherit; text-decoration:none;">${c.name} <span style="color:#94a3b8;">${c.symbol}</span></a></td>
-        <td style="padding:12px;">$${price}</td>
-        <td style="padding:12px; color:${color};">${change.toFixed(2)}%</td>
-        <td style="padding:12px;">$${vol}</td>
-      </tr>`;
+      html += '<tr style="border-top:1px solid #334155;">' +
+        '<td style="padding:12px;">' + (i+1) + '</td>' +
+        '<td style="padding:12px;"><a href="/coin.html?symbol=' + c.symbol + '" style="color:inherit; text-decoration:none;">' + c.name + ' <span style="color:#94a3b8;">' + c.symbol + '</span></a></td>' +
+        '<td style="padding:12px;">$' + price + '</td>' +
+        '<td style="padding:12px; color:' + color + ';">' + change.toFixed(2) + '%</td>' +
+        '<td style="padding:12px;">$' + vol + '</td>' +
+        '</tr>';
     });
     html += '</tbody></table>';
     el.innerHTML = html;
