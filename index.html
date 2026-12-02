@@ -183,7 +183,6 @@ async function loadMarket() {
         </thead>
         <tbody>
     `;
-
     coins.slice(0, 100).forEach((coin, i) => {
       const q = coin.quotes?.USD || {};
       const change = q.percent_change_24h || 0;
