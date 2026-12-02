@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CryptoPlace Exchange – Fast & Secure Crypto Trading</title>
-  <meta name="description" content="CryptoPlace is a trusted platform for buying, selling, and trading cryptocurrencies. Fast, secure, and transparent.">
+  <title>CryptoPlace Exchange – Live Crypto Prices, Converter & Market Tools</title>
+  <meta name="description" content="Track live cryptocurrency prices, Fear & Greed Index, interactive charts, and convert BTC, ETH, SOL to USD, EUR, or RON.">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -14,24 +14,55 @@
   
   <section class="hero">
     <h1>CryptoPlace Exchange</h1>
-    <p>Your trusted platform for digital assets.<br>Fast, secure, and transparent crypto exchange.</p>
+    <p>Your trusted hub for live digital asset data.<br>Track markets, analyze charts, and convert crypto instantly.</p>
     <a href="/early-access.html" class="btn">Join Early Access</a>
   </section>
 
-  <div id="global-stats" style="display:flex; gap:1.5rem; margin:2rem 0; flex-wrap:wrap; justify-content:center;">
-    <div style="background:#1e293b; padding:1rem 1.5rem; border-radius:8px; min-width:180px; text-align:center;">
+  <div id="global-stats" style="display:flex; gap:1rem; margin:2rem 0; flex-wrap:wrap; justify-content:center;">
+    <div style="background:#1e293b; padding:1rem 1.5rem; border-radius:8px; min-width:170px; text-align:center;">
       <div style="color:#94a3b8; font-size:0.85rem;">Total Market Cap</div>
-      <div id="mcap" style="font-size:1.4rem; font-weight:600; margin-top:4px;">Loading...</div>
+      <div id="mcap" style="font-size:1.35rem; font-weight:600; margin-top:4px;">Loading...</div>
     </div>
-    <div style="background:#1e293b; padding:1rem 1.5rem; border-radius:8px; min-width:180px; text-align:center;">
+    <div style="background:#1e293b; padding:1rem 1.5rem; border-radius:8px; min-width:170px; text-align:center;">
       <div style="color:#94a3b8; font-size:0.85rem;">24h Volume</div>
-      <div id="vol" style="font-size:1.4rem; font-weight:600; margin-top:4px;">Loading...</div>
+      <div id="vol" style="font-size:1.35rem; font-weight:600; margin-top:4px;">Loading...</div>
     </div>
-    <div style="background:#1e293b; padding:1rem 1.5rem; border-radius:8px; min-width:180px; text-align:center;">
+    <div style="background:#1e293b; padding:1rem 1.5rem; border-radius:8px; min-width:170px; text-align:center;">
       <div style="color:#94a3b8; font-size:0.85rem;">BTC Dominance</div>
-      <div id="dom" style="font-size:1.4rem; font-weight:600; margin-top:4px;">Loading...</div>
+      <div id="dom" style="font-size:1.35rem; font-weight:600; margin-top:4px;">Loading...</div>
+    </div>
+    <div style="background:#1e293b; padding:1rem 1.5rem; border-radius:8px; min-width:170px; text-align:center;">
+      <div style="color:#94a3b8; font-size:0.85rem;">Fear & Greed Index</div>
+      <div id="fng-value" style="font-size:1.35rem; font-weight:600; margin-top:4px;">Loading...</div>
+      <div id="fng-label" style="font-size:0.8rem; color:#94a3b8;"></div>
     </div>
   </div>
+  <section style="margin: 2rem 0; background:#1e293b; padding:1.5rem; border-radius:10px; border:1px solid #334155;">
+    <h2 style="margin-top:0; font-size:1.25rem;">Instant Crypto Converter</h2>
+    <div style="display:flex; gap:1rem; flex-wrap:wrap; align-items:center;">
+      <input type="number" id="conv-amount" value="1" min="0" step="any" oninput="updateConverter()" style="padding:0.7rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#fff; width:120px; font-size:1rem;">
+      <select id="conv-coin" onchange="updateConverter()" style="padding:0.7rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1rem; min-width:160px;"></select>
+      <span style="color:#94a3b8; font-weight:600;">to</span>
+      <select id="conv-fiat" onchange="updateConverter()" style="padding:0.7rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1rem;">
+        <option value="USD">USD ($)</option>
+        <option value="EUR">EUR (€)</option>
+        <option value="RON">RON (Lei)</option>
+      </select>
+      <div id="conv-result" style="font-size:1.2rem; font-weight:700; color:#38bdf8; margin-left:auto;">Loading...</div>
+    </div>
+  </section>
+
+  <section style="margin: 2.5rem 0;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+      <h2 style="margin:0;">Live Market Chart</h2>
+      <div style="display:flex; gap:0.5rem;">
+        <button onclick="setChartSymbol('BINANCE:BTCUSDT')" style="background:#334155; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">BTC/USDT</button>
+        <button onclick="setChartSymbol('BINANCE:ETHUSDT')" style="background:#334155; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">ETH/USDT</button>
+        <button onclick="setChartSymbol('BINANCE:SOLUSDT')" style="background:#334155; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">SOL/USDT</button>
+      </div>
+    </div>
+    <div id="tv-chart-box"></div>
+  </section>
     
   <div style="width:100%; margin:2rem 0; display:flex; gap:2rem; flex-wrap:wrap;">
     <div style="flex:1; min-width:280px; background:#1e293b; padding:1rem; border-radius:8px;">
@@ -43,9 +74,16 @@
       <div id="losers">Loading...</div>
     </div>
   </div>
-
   <section style="margin: 3rem 0;">
-    <h2>Market Overview</h2>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+      <h2 style="margin:0;">Market Overview (Top 50)</h2>
+      <div style="display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
+        <label style="font-size:0.9rem; color:#cbd5e1; cursor:pointer;">
+          <input type="checkbox" id="only-watchlist" onchange="renderMarketTable()"> ★ Watchlist Only
+        </label>
+        <input type="text" id="coin-search" placeholder="Search coin (e.g. BTC, SOL)..." oninput="renderMarketTable()" style="padding:0.5rem 0.8rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#fff;">
+      </div>
+    </div>
     <div id="market-table" style="overflow-x: auto; background:#1e293b; border-radius:8px; padding:1rem;">
       <p>Loading market data...</p>
     </div>
@@ -75,7 +113,6 @@
         <div id="global-change" style="font-size:0.95rem;"></div>
       </div>
     </div>
-    <p style="text-align:center; margin-top:1rem; font-size:0.85rem; color:#64748b;">CryptoPlace.Exchange</p>
   </section>
 
   <section class="section">
@@ -89,16 +126,16 @@
     <h2>Why CryptoPlace</h2>
     <div class="cards">
       <div class="card">
-        <h3>Fast Trades</h3>
-        <p>Execute trades quickly with a clean and simple interface.</p>
+        <h3>Fast Market Data</h3>
+        <p>Real-time prices, charts, and sentiment metrics updated automatically.</p>
       </div>
       <div class="card">
         <h3>Strong Security</h3>
-        <p>We prioritize the protection of your funds and personal data.</p>
+        <p>We never ask for private keys or custody of your digital assets.</p>
       </div>
       <div class="card">
-        <h3>Clear Fees</h3>
-        <p>Transparent pricing with no hidden charges.</p>
+        <h3>Clear Tools</h3>
+        <p>Instant fiat conversion and custom watchlists with zero registration.</p>
       </div>
     </div>
   </section>
@@ -110,143 +147,6 @@
     <p>© 2026 CryptoPlace Exchange</p>
   </footer>
 
-  <script>
-    function formatChange(change) {
-      if (change === undefined || change === null || isNaN(change)) return '—';
-      const color = change >= 0 ? '#10b981' : '#ef4444';
-      const sign = change >= 0 ? '+' : '';
-      return '<span style="color:' + color + '; font-weight:600;">' + sign + Number(change).toFixed(2) + '%</span>';
-    }
-
-    function formatMoney(num) {
-      if (!num) return '—';
-      if (num >= 1e12) return '$' + (num / 1e12).toFixed(2) + 'T';
-      if (num >= 1e9) return '$' + (num / 1e9).toFixed(2) + 'B';
-      if (num >= 1e6) return '$' + (num / 1e6).toFixed(2) + 'M';
-      return '$' + Number(num).toLocaleString(undefined, { maximumFractionDigits: 2 });
-    }
-
-    async function loadAllCryptoData() {
-      try {
-        const globalRes = await fetch('https://api.coinpaprika.com/v1/global');
-        if (globalRes.ok) {
-          const g = await globalRes.json();
-          document.getElementById('mcap').textContent = formatMoney(g.market_cap_usd);
-          document.getElementById('vol').textContent = formatMoney(g.volume_24h_usd);
-          document.getElementById('dom').textContent = g.bitcoin_dominance_percentage + '%';
-          document.getElementById('global-cap').textContent = formatMoney(g.market_cap_usd);
-          document.getElementById('global-change').innerHTML = formatChange(g.market_cap_change_24h);
-        }
-      } catch (e) {
-        console.error('Global stats error:', e);
-      }
-
-      try {
-        const tickersRes = await fetch('https://api.coinpaprika.com/v1/tickers?quotes=USD&limit=50');
-        if (!tickersRes.ok) throw new Error('CoinPaprika API error');
-        const coins = await tickersRes.json();
-
-        const btc = coins.find(function(c) { return c.id === 'btc-bitcoin'; });
-        const eth = coins.find(function(c) { return c.id === 'eth-ethereum'; });
-        const sol = coins.find(function(c) { return c.id === 'sol-solana'; });
-
-        if (btc) {
-          document.getElementById('btc-price').textContent = '$' + btc.quotes.USD.price.toLocaleString(undefined, { maximumFractionDigits: 0 });
-          document.getElementById('btc-change').innerHTML = formatChange(btc.quotes.USD.percent_change_24h);
-        }
-        if (eth) {
-          document.getElementById('eth-price').textContent = '$' + eth.quotes.USD.price.toLocaleString(undefined, { maximumFractionDigits: 0 });
-          document.getElementById('eth-change').innerHTML = formatChange(eth.quotes.USD.percent_change_24h);
-        }
-        if (sol) {
-          document.getElementById('sol-price').textContent = '$' + sol.quotes.USD.price.toLocaleString(undefined, { maximumFractionDigits: 2 });
-          document.getElementById('sol-change').innerHTML = formatChange(sol.quotes.USD.percent_change_24h);
-        }
-
-        const sortedByChange = coins.slice().sort(function(a, b) {
-          return b.quotes.USD.percent_change_24h - a.quotes.USD.percent_change_24h;
-        });
-        const topGainers = sortedByChange.slice(0, 3);
-        const topLosers = sortedByChange.slice(-3).reverse();
-
-        document.getElementById('gainers').innerHTML = topGainers.map(function(c) {
-          const p = c.quotes.USD.price < 1 ? c.quotes.USD.price.toFixed(4) : c.quotes.USD.price.toFixed(2);
-          return '<div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #334155;">' +
-            '<span><strong>' + c.symbol + '</strong> <small style="color:#94a3b8;">' + c.name + '</small></span>' +
-            '<span>$' + p + ' (' + formatChange(c.quotes.USD.percent_change_24h) + ')</span>' +
-          '</div>';
-        }).join('');
-
-        document.getElementById('losers').innerHTML = topLosers.map(function(c) {
-          const p = c.quotes.USD.price < 1 ? c.quotes.USD.price.toFixed(4) : c.quotes.USD.price.toFixed(2);
-          return '<div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #334155;">' +
-            '<span><strong>' + c.symbol + '</strong> <small style="color:#94a3b8;">' + c.name + '</small></span>' +
-            '<span>$' + p + ' (' + formatChange(c.quotes.USD.percent_change_24h) + ')</span>' +
-          '</div>';
-        }).join('');
-
-        const top15 = coins.slice(0, 15);
-        let tableHTML = '<table style="width:100%; border-collapse:collapse; text-align:left; min-width:600px;">' +
-          '<thead>' +
-            '<tr style="border-bottom:1px solid #334155; color:#94a3b8; font-size:0.85rem;">' +
-              '<th style="padding:10px;">#</th>' +
-              '<th style="padding:10px;">Coin</th>' +
-              '<th style="padding:10px;">Price</th>' +
-              '<th style="padding:10px;">24h %</th>' +
-              '<th style="padding:10px;">7d %</th>' +
-              '<th style="padding:10px;">Market Cap</th>' +
-            '</tr>' +
-          '</thead>' +
-          '<tbody>';
-
-        top15.forEach(function(c) {
-          const q = c.quotes.USD;
-          const priceStr = q.price < 1 ? '$' + q.price.toFixed(4) : '$' + q.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-          tableHTML += '<tr style="border-bottom:1px solid #334155;">' +
-            '<td style="padding:12px 10px; color:#94a3b8;">' + c.rank + '</td>' +
-            '<td style="padding:12px 10px; font-weight:600;">' + c.name + ' <span style="color:#94a3b8; font-size:0.85rem;">' + c.symbol + '</span></td>' +
-            '<td style="padding:12px 10px; font-weight:600;">' + priceStr + '</td>' +
-            '<td style="padding:12px 10px;">' + formatChange(q.percent_change_24h) + '</td>' +
-            '<td style="padding:12px 10px;">' + formatChange(q.percent_change_7d) + '</td>' +
-            '<td style="padding:12px 10px; color:#cbd5e1;">' + formatMoney(q.market_cap) + '</td>' +
-          '</tr>';
-        });
-
-        tableHTML += '</tbody></table>';
-        document.getElementById('market-table').innerHTML = tableHTML;
-
-      } catch (err) {
-        console.error(err);
-        document.getElementById('market-table').innerHTML = '<p style="color:#ef4444;">Unable to load market data right now. Please refresh.</p>';
-      }
-    }
-
-    async function loadNews() {
-      const container = document.getElementById('news-container');
-      try {
-        const res = await fetch('https://min-api.cryptocompare.com/data/v2/news/?lang=EN');
-        const data = await res.json();
-        container.innerHTML = '';
-
-        data.Data.slice(0, 5).forEach(function(article) {
-          const div = document.createElement('div');
-          div.style.cssText = 'background:#1e293b; padding:1rem; border-radius:8px; border:1px solid #334155;';
-          div.innerHTML = '<a href="' + article.url + '" target="_blank" rel="noopener" style="color:#60a5fa; font-weight:600; text-decoration:none; font-size:1.05rem;">' +
-              article.title +
-            '</a>' +
-            '<p style="margin:0.4rem 0 0; font-size:0.85rem; color:#94a3b8;">' +
-              article.source_info.name + ' • ' + new Date(article.published_on * 1000).toLocaleDateString() +
-            '</p>';
-          container.appendChild(div);
-        });
-      } catch (err) {
-        container.innerHTML = '<p>Could not load news at the moment.</p>';
-      }
-    }
-
-    loadAllCryptoData();
-    loadNews();
-    setInterval(loadAllCryptoData, 60000);
-  </script>
+  <script src="/app.js"></script>
 </body>
 </html>
