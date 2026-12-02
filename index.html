@@ -191,7 +191,8 @@ loadNews();
 async function loadMarketTable() {
   const el = document.getElementById('market-table');
   try {
-    const res = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=15&page=1&sparkline=false');
+    const res = await fetch('https://api.coinpaprika.com/v1/tickers?quotes=USD&limit=15');
+    if (!res.ok) throw new Error();
     const data = await res.json();
 
     let html = `<table style="width:100%; border-collapse:collapse; background:#1e293b; border-radius:8px; overflow:hidden; font-size:14px;">
@@ -204,13 +205,14 @@ async function loadMarketTable() {
       </tr></thead><tbody>`;
 
     data.forEach((c, i) => {
-      const change = c.price_change_percentage_24h || 0;
+      const q = c.quotes?.USD || {};
+      const change = q.percent_change_24h || 0;
       const color = change >= 0 ? '#22c55e' : '#ef4444';
-      const price = c.current_price.toLocaleString(undefined, { maximumFractionDigits: c.current_price > 1 ? 2 : 6 });
-      const vol = (c.total_volume / 1e6).toFixed(1) + 'M';
+      const price = Number(q.price || 0).toLocaleString(undefined, { maximumFractionDigits: q.price > 1 ? 2 : 6 });
+      const vol = ((q.volume_24h || 0) / 1e6).toFixed(1) + 'M';
       html += `<tr style="border-top:1px solid #334155;">
         <td style="padding:12px;">${i+1}</td>
-        <td style="padding:12px;"><a href="/coin.html?symbol=${c.symbol.toUpperCase()}" style="color:inherit; text-decoration:none;">${c.name} <span style="color:#94a3b8;">${c.symbol.toUpperCase()}</span></a></td>
+        <td style="padding:12px;"><a href="/coin.html?symbol=${c.symbol}" style="color:inherit; text-decoration:none;">${c.name} <span style="color:#94a3b8;">${c.symbol}</span></a></td>
         <td style="padding:12px;">$${price}</td>
         <td style="padding:12px; color:${color};">${change.toFixed(2)}%</td>
         <td style="padding:12px;">$${vol}</td>
