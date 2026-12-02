@@ -1,0 +1,283 @@
+const SITE_CONFIG = {
+  brandName: "CryptoPlace Exchange",
+  affiliateLink: "https://binance.com",
+  affiliateButtonText: "Buy",
+  refreshIntervalMs: 60000
+};
+
+let allCoinsCache = [];
+let fiatRates = { USD: 1, EUR: 0.92, RON: 4.58 };
+let watchlist = JSON.parse(localStorage.getItem("cp_watchlist") || "[]");
+
+function setChangeBadge(el, change) {
+  if (!el) return;
+  if (change === undefined || change === null || isNaN(change)) {
+    el.textContent = "-";
+    return;
+  }
+  const num = Number(change);
+  el.style.color = num >= 0 ? "#10b981" : "#ef4444";
+  el.style.fontWeight = "600";
+  el.textContent = (num >= 0 ? "+" : "") + num.toFixed(2) + "%";
+}
+
+function formatMoney(num) {
+  if (!num) return "-";
+  if (num >= 1e12) return "$" + (num / 1e12).toFixed(2) + "T";
+  if (num >= 1e9) return "$" + (num / 1e9).toFixed(2) + "B";
+  if (num >= 1e6) return "$" + (num / 1e6).toFixed(2) + "M";
+  return "$" + Number(num).toLocaleString(undefined, { maximumFractionDigits: 2 });
+}
+function toggleWatchlist(coinId) {
+  const idx = watchlist.indexOf(coinId);
+  if (idx > -1) watchlist.splice(idx, 1);
+  else watchlist.push(coinId);
+  localStorage.setItem("cp_watchlist", JSON.stringify(watchlist));
+  renderMarketTable();
+}
+
+async function loadFearAndGreed() {
+  const el = document.getElementById("fng-value");
+  const labelEl = document.getElementById("fng-label");
+  if (!el) return;
+  try {
+    const res = await fetch("https://alternative.me");
+    const data = await res.json();
+    const item = data.data[0];
+    const val = parseInt(item.value, 10);
+    el.style.color = val <= 30 ? "#ef4444" : (val >= 65 ? "#22c55e" : "#eab308");
+    el.textContent = val + "/100";
+    if (labelEl) labelEl.textContent = item.value_classification;
+  } catch (e) {
+    el.textContent = "50/100";
+    if (labelEl) labelEl.textContent = "Neutral";
+  }
+}
+
+async function loadFiatRates() {
+  try {
+    const res = await fetch("https://er-api.com");
+    const data = await res.json();
+    if (data && data.rates) {
+      fiatRates.EUR = data.rates.EUR || 0.92;
+      fiatRates.RON = data.rates.RON || 4.58;
+    }
+  } catch (e) {}
+}
+function updateConverter() {
+  const amountInput = document.getElementById("conv-amount");
+  const coinSelect = document.getElementById("conv-coin");
+  const fiatSelect = document.getElementById("conv-fiat");
+  const resultEl = document.getElementById("conv-result");
+  if (!amountInput || !coinSelect || !fiatSelect || !resultEl) return;
+  const amount = parseFloat(amountInput.value) || 0;
+  const coin = allCoinsCache.find(function(c) { return c.id === coinSelect.value; });
+  if (!coin) return;
+  const total = amount * coin.quotes.USD.price * (fiatRates[fiatSelect.value] || 1);
+  resultEl.textContent = amount + " " + coin.symbol + " = " + total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + fiatSelect.value;
+}
+
+function setupConverter(coins) {
+  const coinSelect = document.getElementById("conv-coin");
+  if (!coinSelect) return;
+  if (coinSelect.options.length === 0) {
+    coins.slice(0, 30).forEach(function(c) {
+      const opt = document.createElement("option");
+      opt.value = c.id;
+      opt.textContent = c.name + " (" + c.symbol + ")";
+      coinSelect.appendChild(opt);
+    });
+  }
+  updateConverter();
+}
+
+function setChartSymbol(symbol) {
+  const container = document.getElementById("tv-chart-box");
+  if (!container) return;
+  container.textContent = "";
+  const iframe = document.createElement("iframe");
+  iframe.src = "https://tradingview.com" + symbol + "&interval=60&hidesidetoolbar=1&theme=dark&style=1&timezone=Etc%2FUTC&locale=en";
+  iframe.style.cssText = "width:100%;height:400px;border:none;border-radius:8px";
+  container.appendChild(iframe);
+}
+function makeCell(text, styleText) {
+  const td = document.createElement("td");
+  td.textContent = text;
+  td.style.cssText = styleText || "padding:12px 10px";
+  return td;
+}
+
+function renderMarketTable() {
+  const box = document.getElementById("market-table");
+  if (!box) return;
+  const searchEl = document.getElementById("coin-search");
+  const favEl = document.getElementById("only-watchlist");
+  const q = searchEl ? searchEl.value.toLowerCase().trim() : "";
+  const onlyFav = favEl ? favEl.checked : false;
+  const list = allCoinsCache.filter(function(c) {
+    return (c.name.toLowerCase().includes(q) || c.symbol.toLowerCase().includes(q)) && (!onlyFav || watchlist.includes(c.id));
+  });
+  box.textContent = "";
+  if (list.length === 0) {
+    const p = document.createElement("p");
+    p.textContent = "No cryptocurrencies match your filter.";
+    p.style.cssText = "color:#94a3b8;padding:1rem";
+    box.appendChild(p);
+    return;
+  }
+  const table = document.createElement("table");
+  table.style.cssText = "width:100%;border-collapse:collapse;text-align:left;min-width:680px";
+  const thead = document.createElement("thead");
+  const hRow = document.createElement("tr");
+  hRow.style.cssText = "border-bottom:1px solid #334155;color:#94a3b8;font-size:0.85rem";
+  ["★", "#", "Coin", "Price", "24h %", "7d %", "Market Cap", "Action"].forEach(function(h, i) {
+    const th = document.createElement("th");
+    th.textContent = h;
+    th.style.cssText = i === 7 ? "padding:10px;text-align:right" : "padding:10px";
+    hRow.appendChild(th);
+  });
+  thead.appendChild(hRow);
+  table.appendChild(thead);
+  const tbody = document.createElement("tbody");
+  list.forEach(function(c) {
+    const qData = c.quotes.USD;
+    const tr = document.createElement("tr");
+    tr.style.cssText = "border-bottom:1px solid #334155";
+    const starTd = makeCell("★", "padding:12px 10px;cursor:pointer;font-size:1.1rem;color:" + (watchlist.includes(c.id) ? "#eab308" : "#475569"));
+    starTd.onclick = function() { toggleWatchlist(c.id); };
+    tr.appendChild(starTd);
+    tr.appendChild(makeCell(c.rank, "padding:12px 10px;color:#94a3b8"));
+    const nameTd = document.createElement("td");
+    nameTd.style.cssText = "padding:12px 10px;font-weight:600";
+    const link = document.createElement("a");
+    link.href = "/coin.html?id=" + c.id;
+    link.textContent = c.name + " (" + c.symbol + ")";
+    link.style.cssText = "color:#f8fafc;text-decoration:none";
+    nameTd.appendChild(link);
+    tr.appendChild(nameTd);
+    const pStr = qData.price < 1 ? "$" + qData.price.toFixed(4) : "$" + qData.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    tr.appendChild(makeCell(pStr, "padding:12px 10px;font-weight:600"));
+    const td24 = makeCell("");
+    setChangeBadge(td24, qData.percent_change_24h);
+    tr.appendChild(td24);
+    const td7d = makeCell("");
+    setChangeBadge(td7d, qData.percent_change_7d);
+    tr.appendChild(td7d);
+    tr.appendChild(makeCell(formatMoney(qData.market_cap), "padding:12px 10px;color:#cbd5e1"));
+    const actTd = makeCell("", "padding:12px 10px;text-align:right");
+    const btn = document.createElement("a");
+    btn.href = SITE_CONFIG.affiliateLink;
+    btn.target = "_blank";
+    btn.rel = "noopener sponsored";
+    btn.textContent = SITE_CONFIG.affiliateButtonText;
+    btn.style.cssText = "background:#2563eb;color:#fff;padding:6px 14px;border-radius:6px;text-decoration:none;font-size:0.85rem;font-weight:600";
+    actTd.appendChild(btn);
+    tr.appendChild(actTd);
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  box.appendChild(table);
+}
+function fillMiniList(elId, list) {
+  const box = document.getElementById(elId);
+  if (!box) return;
+  box.textContent = "";
+  list.forEach(function(c) {
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #334155";
+    const left = document.createElement("span");
+    left.textContent = c.symbol + " (" + c.name + ")";
+    const right = document.createElement("span");
+    const p = c.quotes.USD.price < 1 ? c.quotes.USD.price.toFixed(4) : c.quotes.USD.price.toFixed(2);
+    right.textContent = "$" + p + " ";
+    const badge = document.createElement("span");
+    setChangeBadge(badge, c.quotes.USD.percent_change_24h);
+    right.appendChild(badge);
+    row.appendChild(left);
+    row.appendChild(right);
+    box.appendChild(row);
+  });
+}
+
+async function loadAllCryptoData() {
+  try {
+    const gRes = await fetch("https://coinpaprika.com");
+    if (gRes.ok) {
+      const g = await gRes.json();
+      if (document.getElementById("mcap")) document.getElementById("mcap").textContent = formatMoney(g.market_cap_usd);
+      if (document.getElementById("vol")) document.getElementById("vol").textContent = formatMoney(g.volume_24h_usd);
+      if (document.getElementById("dom")) document.getElementById("dom").textContent = g.bitcoin_dominance_percentage + "%";
+      if (document.getElementById("global-cap")) document.getElementById("global-cap").textContent = formatMoney(g.market_cap_usd);
+      setChangeBadge(document.getElementById("global-change"), g.market_cap_change_24h);
+    }
+  } catch (e) {}
+
+  try {
+    const tRes = await fetch("https://coinpaprika.com");
+    if (!tRes.ok) throw new Error("API");
+    allCoinsCache = await tRes.json();
+    const ids = { btc: "btc-bitcoin", eth: "eth-ethereum", sol: "sol-solana" };
+    Object.keys(ids).forEach(function(k) {
+      const coin = allCoinsCache.find(function(c) { return c.id === ids[k]; });
+      if (coin && document.getElementById(k + "-price")) {
+        document.getElementById(k + "-price").textContent = "$" + coin.quotes.USD.price.toLocaleString(undefined, { maximumFractionDigits: k === "sol" ? 2 : 0 });
+        setChangeBadge(document.getElementById(k + "-change"), coin.quotes.USD.percent_change_24h);
+      }
+    });
+    const sorted = allCoinsCache.slice().sort(function(a, b) { return b.quotes.USD.percent_change_24h - a.quotes.USD.percent_change_24h; });
+    fillMiniList("gainers", sorted.slice(0, 3));
+    fillMiniList("losers", sorted.slice(-3).reverse());
+    setupConverter(allCoinsCache);
+    renderMarketTable();
+  } catch (err) {
+    const box = document.getElementById("market-table");
+    if (box) box.textContent = "Temporary API limit. Refreshing...";
+  }
+}
+
+async function loadNews() {
+  const box = document.getElementById("news-container");
+  if (!box) return;
+  try {
+    const res = await fetch("https://rss2json.com");
+    const data = await res.json();
+    if (data.status === "ok" && data.items && data.items.length > 0) {
+      box.textContent = "";
+      data.items.slice(0, 5).forEach(function(item) {
+        const card = document.createElement("div");
+        card.style.cssText = "background:#1e293b;padding:1rem;border-radius:8px;border:1px solid #334155";
+        const a = document.createElement("a");
+        a.href = item.link;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = item.title;
+        a.style.cssText = "color:#60a5fa;font-weight:600;text-decoration:none;font-size:1.05rem";
+        const p = document.createElement("p");
+        p.textContent = "CoinTelegraph • " + item.pubDate.split(" ")[0];
+        p.style.cssText = "margin:0.4rem 0 0;font-size:0.85rem;color:#94a3b8";
+        card.appendChild(a);
+        card.appendChild(p);
+        box.appendChild(card);
+      });
+      return;
+    }
+    throw new Error("Fallback");
+  } catch (err) {
+    box.textContent = "";
+    const a = document.createElement("a");
+    a.href = "https://cointelegraph.com";
+    a.target = "_blank";
+    a.textContent = "Read Latest Crypto News on CoinTelegraph";
+    a.style.cssText = "color:#60a5fa;font-weight:600";
+    box.appendChild(a);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  loadFiatRates();
+  loadFearAndGreed();
+  loadAllCryptoData();
+  loadNews();
+  setChartSymbol("BINANCE:BTCUSDT");
+  setInterval(loadAllCryptoData, SITE_CONFIG.refreshIntervalMs);
+});
