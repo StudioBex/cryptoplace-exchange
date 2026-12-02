@@ -166,7 +166,7 @@ async function loadMarket() {
   if (!container) return;
 
   try {
-    const res = await fetch('https://api.coinpaprika.com/v1/tickers?quotes=USD&limit=50');
+    const res = await fetch('https://api.coinpaprika.com/v1/tickers?quotes=USD&limit=100');
     if (!res.ok) throw new Error('API error');
     const coins = await res.json();
 
