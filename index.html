@@ -163,8 +163,11 @@ loadNews();
 <script>
 async function loadMarket() {
   const container = document.getElementById('market-table');
+  if (!container) return;
+
   try {
     const res = await fetch('https://api.coinpaprika.com/v1/tickers?quotes=USD&limit=50');
+    if (!res.ok) throw new Error('API error');
     const coins = await res.json();
 
     let html = `
@@ -181,18 +184,20 @@ async function loadMarket() {
         <tbody>
     `;
 
-    coins.forEach((coin, i) => {
+    coins.slice(0, 50).forEach((coin, i) => {
       const q = coin.quotes?.USD || {};
       const change = q.percent_change_24h || 0;
       const color = change >= 0 ? '#22c55e' : '#ef4444';
+      const price = Number(q.price || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+      const volume = Number(q.volume_24h || 0).toLocaleString();
 
       html += `
         <tr style="border-top:1px solid #334155;">
           <td style="padding:12px;">${i + 1}</td>
           <td style="padding:12px;">${coin.name} <span style="color:#94a3b8;">${coin.symbol}</span></td>
-          <td style="padding:12px;">$${Number(q.price).toLocaleString(undefined, {maximumFractionDigits: 2})}</td>
+          <td style="padding:12px;">$${price}</td>
           <td style="padding:12px; color:${color};">${change.toFixed(2)}%</td>
-          <td style="padding:12px;">$${Number(q.volume_24h || 0).toLocaleString()}</td>
+          <td style="padding:12px;">$${volume}</td>
         </tr>
       `;
     });
@@ -200,7 +205,8 @@ async function loadMarket() {
     html += '</tbody></table>';
     container.innerHTML = html;
   } catch (err) {
-    container.innerHTML = '<p>Could not load market data.</p>';
+    console.error(err);
+    container.innerHTML = '<p>Market data unavailable. Try refreshing.</p>';
   }
 }
 loadMarket();
