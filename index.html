@@ -10,7 +10,7 @@
 <body>
 
   <div id="header"></div>
-<script src="/header.js"></script>
+  <script src="/header.js"></script>
   
   <section class="hero">
     <h1>CryptoPlace Exchange</h1>
@@ -18,40 +18,39 @@
     <a href="/early-access.html" class="btn">Join Early Access</a>
   </section>
 
-<div id="global-stats" style="display:flex; gap:1.5rem; margin:2rem 0; flex-wrap:wrap; justify-content:center;">
-  <div style="background:#1e293b; padding:1rem 1.5rem; border-radius:8px; min-width:180px; text-align:center;">
-    <div style="color:#94a3b8; font-size:0.85rem;">Total Market Cap</div>
-    <div id="mcap" style="font-size:1.4rem; font-weight:600; margin-top:4px;">—</div>
+  <div id="global-stats" style="display:flex; gap:1.5rem; margin:2rem 0; flex-wrap:wrap; justify-content:center;">
+    <div style="background:#1e293b; padding:1rem 1.5rem; border-radius:8px; min-width:180px; text-align:center;">
+      <div style="color:#94a3b8; font-size:0.85rem;">Total Market Cap</div>
+      <div id="mcap" style="font-size:1.4rem; font-weight:600; margin-top:4px;">Loading...</div>
+    </div>
+    <div style="background:#1e293b; padding:1rem 1.5rem; border-radius:8px; min-width:180px; text-align:center;">
+      <div style="color:#94a3b8; font-size:0.85rem;">24h Volume</div>
+      <div id="vol" style="font-size:1.4rem; font-weight:600; margin-top:4px;">Loading...</div>
+    </div>
+    <div style="background:#1e293b; padding:1rem 1.5rem; border-radius:8px; min-width:180px; text-align:center;">
+      <div style="color:#94a3b8; font-size:0.85rem;">BTC Dominance</div>
+      <div id="dom" style="font-size:1.4rem; font-weight:600; margin-top:4px;">Loading...</div>
+    </div>
   </div>
-  <div style="background:#1e293b; padding:1rem 1.5rem; border-radius:8px; min-width:180px; text-align:center;">
-    <div style="color:#94a3b8; font-size:0.85rem;">24h Volume</div>
-    <div id="vol" style="font-size:1.4rem; font-weight:600; margin-top:4px;">—</div>
+    
+  <div style="width:100%; margin:2rem 0; display:flex; gap:2rem; flex-wrap:wrap;">
+    <div style="flex:1; min-width:280px; background:#1e293b; padding:1rem; border-radius:8px;">
+      <h3 style="color:#22c55e; margin:0 0 0.8rem 0;">Top Gainers (24h)</h3>
+      <div id="gainers">Loading...</div>
+    </div>
+    <div style="flex:1; min-width:280px; background:#1e293b; padding:1rem; border-radius:8px;">
+      <h3 style="color:#ef4444; margin:0 0 0.8rem 0;">Top Losers (24h)</h3>
+      <div id="losers">Loading...</div>
+    </div>
   </div>
-  <div style="background:#1e293b; padding:1rem 1.5rem; border-radius:8px; min-width:180px; text-align:center;">
-    <div style="color:#94a3b8; font-size:0.85rem;">BTC Dominance</div>
-    <div id="dom" style="font-size:1.4rem; font-weight:600; margin-top:4px;">—</div>
-  </div>
-</div>
-  
-<div style="width:100%; margin:2rem 0; display:flex; gap:2rem; flex-wrap:wrap;">
-  <div style="flex:1; min-width:280px; background:#1e293b; padding:1rem; border-radius:8px;">
-    <h3 style="color:#22c55e; margin:0 0 0.5rem 0;">Top Gainers (24h)</h3>
-    <div id="gainers"></div>
-  </div>
-  <div style="flex:1; min-width:280px; background:#1e293b; padding:1rem; border-radius:8px;">
-    <h3 style="color:#ef4444; margin:0 0 0.5rem 0;">Top Losers (24h)</h3>
-    <div id="losers"></div>
-  </div>
-</div>
 
-<section style="margin: 3rem 0;">
-  <h2>Market Overview</h2>
-  <div id="market-table" style="overflow-x: auto;">
-    <p>Loading market data...</p>
-  </div>
-</section>
+  <section style="margin: 3rem 0;">
+    <h2>Market Overview</h2>
+    <div id="market-table" style="overflow-x: auto; background:#1e293b; border-radius:8px; padding:1rem;">
+      <p>Loading market data...</p>
+    </div>
+  </section>
 
-</section>
   <section class="section">
     <h2>Market Snapshot</h2>
     <div id="market-snapshot" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem; margin-top:1.5rem;">
@@ -80,12 +79,13 @@
   </section>
 
   <section class="section">
-    <section style="margin: 3rem 0;">
-  <h2>Latest Crypto News</h2>
-  <div id="news-container" style="display: flex; flex-direction: column; gap: 1rem;">
-    <p>Loading news...</p>
-  </div>
-</section>
+    <div style="margin: 3rem 0;">
+      <h2>Latest Crypto News</h2>
+      <div id="news-container" style="display: flex; flex-direction: column; gap: 1rem;">
+        <p>Loading news...</p>
+      </div>
+    </div>
+
     <h2>Why CryptoPlace</h2>
     <div class="cards">
       <div class="card">
@@ -111,121 +111,142 @@
   </footer>
 
   <script>
-async function loadMarketData() {
-  try {
-    // Prețuri de pe Binance
-    const symbols = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT'];
-    const promises = symbols.map(s => 
-      fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${s}`).then(r => r.json())
-    );
-    const [btc, eth, sol] = await Promise.all(promises);
-
-    // Bitcoin
-    document.getElementById('btc-price').textContent = '$' + parseFloat(btc.lastPrice).toLocaleString(undefined, {maximumFractionDigits: 0});
-    document.getElementById('btc-change').innerHTML = formatChange(parseFloat(btc.priceChangePercent));
-
-    // Ethereum
-    document.getElementById('eth-price').textContent = '$' + parseFloat(eth.lastPrice).toLocaleString(undefined, {maximumFractionDigits: 0});
-    document.getElementById('eth-change').innerHTML = formatChange(parseFloat(eth.priceChangePercent));
-
-    // Solana
-    document.getElementById('sol-price').textContent = '$' + parseFloat(sol.lastPrice).toLocaleString(undefined, {maximumFractionDigits: 2});
-    document.getElementById('sol-change').innerHTML = formatChange(parseFloat(sol.priceChangePercent));
-
-    // Global Market Cap (aproximativ din CoinGecko, dacă pică rămâne Unavailable)
-    try {
-      const gRes = await fetch('https://api.coingecko.com/api/v3/global');
-      const g = await gRes.json();
-      const cap = g.data.total_market_cap.usd;
-      document.getElementById('global-cap').textContent = '$' + (cap / 1e12).toFixed(2) + 'T';
-      document.getElementById('global-change').innerHTML = formatChange(g.data.market_cap_change_percentage_24h_usd);
-    } catch {
-      document.getElementById('global-cap').textContent = '—';
+    function formatChange(change) {
+      if (change === undefined || change === null || isNaN(change)) return '—';
+      const color = change >= 0 ? '#10b981' : '#ef4444';
+      const sign = change >= 0 ? '+' : '';
+      return '<span style="color:' + color + '; font-weight:600;">' + sign + Number(change).toFixed(2) + '%</span>';
     }
-  } catch (e) {
-    document.getElementById('btc-price').textContent = 'Unavailable';
-    document.getElementById('eth-price').textContent = 'Unavailable';
-    document.getElementById('sol-price').textContent = 'Unavailable';
-  }
-}
 
-function formatChange(change) {
-  if (isNaN(change)) return '';
-  const color = change >= 0 ? '#10b981' : '#ef4444';
-  const sign = change >= 0 ? '+' : '';
-  return `<span style="color:${color}">${sign}${change.toFixed(2)}%</span>`;
-}
+    function formatMoney(num) {
+      if (!num) return '—';
+      if (num >= 1e12) return '$' + (num / 1e12).toFixed(2) + 'T';
+      if (num >= 1e9) return '$' + (num / 1e9).toFixed(2) + 'B';
+      if (num >= 1e6) return '$' + (num / 1e6).toFixed(2) + 'M';
+      return '$' + Number(num).toLocaleString(undefined, { maximumFractionDigits: 2 });
+    }
 
-loadMarketData();
-setInterval(loadMarketData, 60000);
-</script>
-<script src="/header.js"></script>
-  <script>
-async function loadNews() {
-  const container = document.getElementById('news-container');
-  try {
-    const res = await fetch('https://cryptocurrency.cv/api/news?limit=6');
-    const data = await res.json();
-    container.innerHTML = '';
+    async function loadAllCryptoData() {
+      try {
+        const globalRes = await fetch('https://api.coinpaprika.com/v1/global');
+        if (globalRes.ok) {
+          const g = await globalRes.json();
+          document.getElementById('mcap').textContent = formatMoney(g.market_cap_usd);
+          document.getElementById('vol').textContent = formatMoney(g.volume_24h_usd);
+          document.getElementById('dom').textContent = g.bitcoin_dominance_percentage + '%';
+          document.getElementById('global-cap').textContent = formatMoney(g.market_cap_usd);
+          document.getElementById('global-change').innerHTML = formatChange(g.market_cap_change_24h);
+        }
+      } catch (e) {
+        console.error('Global stats error:', e);
+      }
 
-    data.articles.forEach(article => {
-      const div = document.createElement('div');
-      div.style.cssText = 'background:#1e293b; padding:1rem; border-radius:8px; border:1px solid #334155;';
-      div.innerHTML = `
-        <a href="${article.link}" target="_blank" style="color:#60a5fa; font-weight:600; text-decoration:none;">
-          ${article.title}
-        </a>
-        <p style="margin:0.4rem 0 0; font-size:0.85rem; color:#94a3b8;">
-          ${article.source} • ${article.timeAgo}
-        </p>
-      `;
-      container.appendChild(div);
-    });
-  } catch (err) {
-    container.innerHTML = '<p>Could not load news at the moment.</p>';
-  }
-}
-loadNews();
-</script>
+      try {
+        const tickersRes = await fetch('https://api.coinpaprika.com/v1/tickers?quotes=USD&limit=50');
+        if (!tickersRes.ok) throw new Error('CoinPaprika API error');
+        const coins = await tickersRes.json();
 
-<script>
-async function loadMarketTable() {
-  const el = document.getElementById('market-table');
-  try {
-    const res = await fetch('https://api.coinpaprika.com/v1/tickers?quotes=USD&limit=15');
-    if (!res.ok) throw new Error();
-    const data = await res.json();
+        const btc = coins.find(function(c) { return c.id === 'btc-bitcoin'; });
+        const eth = coins.find(function(c) { return c.id === 'eth-ethereum'; });
+        const sol = coins.find(function(c) { return c.id === 'sol-solana'; });
 
-    let html = '<table style="width:100%; border-collapse:collapse; background:#1e293b; border-radius:8px; overflow:hidden; font-size:14px;">' +
-      '<thead><tr style="background:#0f172a; text-align:left;">' +
-      '<th style="padding:12px;">#</th>' +
-      '<th style="padding:12px;">Coin</th>' +
-      '<th style="padding:12px;">Price</th>' +
-      '<th style="padding:12px;">24h</th>' +
-      '<th style="padding:12px;">Volume</th>' +
-      '</tr></thead><tbody>';
+        if (btc) {
+          document.getElementById('btc-price').textContent = '$' + btc.quotes.USD.price.toLocaleString(undefined, { maximumFractionDigits: 0 });
+          document.getElementById('btc-change').innerHTML = formatChange(btc.quotes.USD.percent_change_24h);
+        }
+        if (eth) {
+          document.getElementById('eth-price').textContent = '$' + eth.quotes.USD.price.toLocaleString(undefined, { maximumFractionDigits: 0 });
+          document.getElementById('eth-change').innerHTML = formatChange(eth.quotes.USD.percent_change_24h);
+        }
+        if (sol) {
+          document.getElementById('sol-price').textContent = '$' + sol.quotes.USD.price.toLocaleString(undefined, { maximumFractionDigits: 2 });
+          document.getElementById('sol-change').innerHTML = formatChange(sol.quotes.USD.percent_change_24h);
+        }
 
-    data.forEach((c, i) => {
-      const q = c.quotes && c.quotes.USD ? c.quotes.USD : {};
-      const change = q.percent_change_24h || 0;
-      const color = change >= 0 ? '#22c55e' : '#ef4444';
-      const price = Number(q.price || 0).toLocaleString(undefined, { maximumFractionDigits: (q.price || 0) > 1 ? 2 : 6 });
-      const vol = ((q.volume_24h || 0) / 1e6).toFixed(1) + 'M';
-      html += '<tr style="border-top:1px solid #334155;">' +
-        '<td style="padding:12px;">' + (i+1) + '</td>' +
-        '<td style="padding:12px;"><a href="/coin.html?symbol=' + c.symbol + '" style="color:inherit; text-decoration:none;">' + c.name + ' <span style="color:#94a3b8;">' + c.symbol + '</span></a></td>' +
-        '<td style="padding:12px;">$' + price + '</td>' +
-        '<td style="padding:12px; color:' + color + ';">' + change.toFixed(2) + '%</td>' +
-        '<td style="padding:12px;">$' + vol + '</td>' +
-        '</tr>';
-    });
-    html += '</tbody></table>';
-    el.innerHTML = html;
-  } catch (e) {
-    el.innerHTML = '<p>Market data unavailable.</p>';
-  }
-}
-loadMarketTable();
-</script>
+        const sortedByChange = coins.slice().sort(function(a, b) {
+          return b.quotes.USD.percent_change_24h - a.quotes.USD.percent_change_24h;
+        });
+        const topGainers = sortedByChange.slice(0, 3);
+        const topLosers = sortedByChange.slice(-3).reverse();
+
+        document.getElementById('gainers').innerHTML = topGainers.map(function(c) {
+          const p = c.quotes.USD.price < 1 ? c.quotes.USD.price.toFixed(4) : c.quotes.USD.price.toFixed(2);
+          return '<div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #334155;">' +
+            '<span><strong>' + c.symbol + '</strong> <small style="color:#94a3b8;">' + c.name + '</small></span>' +
+            '<span>$' + p + ' (' + formatChange(c.quotes.USD.percent_change_24h) + ')</span>' +
+          '</div>';
+        }).join('');
+
+        document.getElementById('losers').innerHTML = topLosers.map(function(c) {
+          const p = c.quotes.USD.price < 1 ? c.quotes.USD.price.toFixed(4) : c.quotes.USD.price.toFixed(2);
+          return '<div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #334155;">' +
+            '<span><strong>' + c.symbol + '</strong> <small style="color:#94a3b8;">' + c.name + '</small></span>' +
+            '<span>$' + p + ' (' + formatChange(c.quotes.USD.percent_change_24h) + ')</span>' +
+          '</div>';
+        }).join('');
+
+        const top15 = coins.slice(0, 15);
+        let tableHTML = '<table style="width:100%; border-collapse:collapse; text-align:left; min-width:600px;">' +
+          '<thead>' +
+            '<tr style="border-bottom:1px solid #334155; color:#94a3b8; font-size:0.85rem;">' +
+              '<th style="padding:10px;">#</th>' +
+              '<th style="padding:10px;">Coin</th>' +
+              '<th style="padding:10px;">Price</th>' +
+              '<th style="padding:10px;">24h %</th>' +
+              '<th style="padding:10px;">7d %</th>' +
+              '<th style="padding:10px;">Market Cap</th>' +
+            '</tr>' +
+          '</thead>' +
+          '<tbody>';
+
+        top15.forEach(function(c) {
+          const q = c.quotes.USD;
+          const priceStr = q.price < 1 ? '$' + q.price.toFixed(4) : '$' + q.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          tableHTML += '<tr style="border-bottom:1px solid #334155;">' +
+            '<td style="padding:12px 10px; color:#94a3b8;">' + c.rank + '</td>' +
+            '<td style="padding:12px 10px; font-weight:600;">' + c.name + ' <span style="color:#94a3b8; font-size:0.85rem;">' + c.symbol + '</span></td>' +
+            '<td style="padding:12px 10px; font-weight:600;">' + priceStr + '</td>' +
+            '<td style="padding:12px 10px;">' + formatChange(q.percent_change_24h) + '</td>' +
+            '<td style="padding:12px 10px;">' + formatChange(q.percent_change_7d) + '</td>' +
+            '<td style="padding:12px 10px; color:#cbd5e1;">' + formatMoney(q.market_cap) + '</td>' +
+          '</tr>';
+        });
+
+        tableHTML += '</tbody></table>';
+        document.getElementById('market-table').innerHTML = tableHTML;
+
+      } catch (err) {
+        console.error(err);
+        document.getElementById('market-table').innerHTML = '<p style="color:#ef4444;">Unable to load market data right now. Please refresh.</p>';
+      }
+    }
+
+    async function loadNews() {
+      const container = document.getElementById('news-container');
+      try {
+        const res = await fetch('https://min-api.cryptocompare.com/data/v2/news/?lang=EN');
+        const data = await res.json();
+        container.innerHTML = '';
+
+        data.Data.slice(0, 5).forEach(function(article) {
+          const div = document.createElement('div');
+          div.style.cssText = 'background:#1e293b; padding:1rem; border-radius:8px; border:1px solid #334155;';
+          div.innerHTML = '<a href="' + article.url + '" target="_blank" rel="noopener" style="color:#60a5fa; font-weight:600; text-decoration:none; font-size:1.05rem;">' +
+              article.title +
+            '</a>' +
+            '<p style="margin:0.4rem 0 0; font-size:0.85rem; color:#94a3b8;">' +
+              article.source_info.name + ' • ' + new Date(article.published_on * 1000).toLocaleDateString() +
+            '</p>';
+          container.appendChild(div);
+        });
+      } catch (err) {
+        container.innerHTML = '<p>Could not load news at the moment.</p>';
+      }
+    }
+
+    loadAllCryptoData();
+    loadNews();
+    setInterval(loadAllCryptoData, 60000);
+  </script>
 </body>
 </html>
