@@ -235,7 +235,7 @@ document.getElementById('dom').textContent = btcDom.toFixed(1) + '%';
       html += `
         <tr style="border-top:1px solid #334155;">
           <td style="padding:12px;">${i + 1}</td>
-          <td style="padding:12px;">${coin.name} <span style="color:#94a3b8;">${coin.symbol}</span></td>
+          <td style="padding:12px;"><a href="/coin.html?symbol=${coin.symbol}" style="color:inherit; text-decoration:none;">${coin.name} <span style="color:#94a3b8;">${coin.symbol}</span></a></td>
           <td style="padding:12px;">$${price}</td>
           <td style="padding:12px; color:${color};">${change.toFixed(2)}%</td>
           <td style="padding:12px;">$${volume}</td>
