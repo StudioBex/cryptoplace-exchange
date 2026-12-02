@@ -14,6 +14,21 @@
     <a href="/early-access.html" class="btn">Join Early Access</a>
   </section>
 
+<div id="global-stats" style="display:flex; gap:1.5rem; margin:2rem 0; flex-wrap:wrap; justify-content:center;">
+  <div style="background:#1e293b; padding:1rem 1.5rem; border-radius:8px; min-width:180px; text-align:center;">
+    <div style="color:#94a3b8; font-size:0.85rem;">Total Market Cap</div>
+    <div id="mcap" style="font-size:1.4rem; font-weight:600; margin-top:4px;">—</div>
+  </div>
+  <div style="background:#1e293b; padding:1rem 1.5rem; border-radius:8px; min-width:180px; text-align:center;">
+    <div style="color:#94a3b8; font-size:0.85rem;">24h Volume</div>
+    <div id="vol" style="font-size:1.4rem; font-weight:600; margin-top:4px;">—</div>
+  </div>
+  <div style="background:#1e293b; padding:1rem 1.5rem; border-radius:8px; min-width:180px; text-align:center;">
+    <div style="color:#94a3b8; font-size:0.85rem;">BTC Dominance</div>
+    <div id="dom" style="font-size:1.4rem; font-weight:600; margin-top:4px;">—</div>
+  </div>
+</div>
+  
 <div style="width:100%; margin:2rem 0; display:flex; gap:2rem; flex-wrap:wrap;">
   <div style="flex:1; min-width:280px; background:#1e293b; padding:1rem; border-radius:8px;">
     <h3 style="color:#22c55e; margin:0 0 0.5rem 0;">Top Gainers (24h)</h3>
@@ -181,6 +196,16 @@ async function loadMarket() {
     if (!res.ok) throw new Error('API error');
     const coins = await res.json();
 
+// Global stats
+const totalMcap = coins.reduce((s, c) => s + (c.quotes?.USD?.market_cap || 0), 0);
+const totalVol = coins.reduce((s, c) => s + (c.quotes?.USD?.volume_24h || 0), 0);
+const btc = coins.find(c => c.symbol === 'BTC');
+const btcDom = btc && totalMcap ? ((btc.quotes?.USD?.market_cap || 0) / totalMcap * 100) : 0;
+
+document.getElementById('mcap').textContent = '$' + (totalMcap / 1e12).toFixed(2) + 'T';
+document.getElementById('vol').textContent = '$' + (totalVol / 1e9).toFixed(1) + 'B';
+document.getElementById('dom').textContent = btcDom.toFixed(1) + '%';
+    
     // Tabel principal
     let html = `
       <table style="width:100%; border-collapse:collapse; background:#1e293b; border-radius:8px; overflow:hidden; font-size:14px;">
