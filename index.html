@@ -23,6 +23,17 @@
   <div id="market-table" style="overflow-x: auto;">
     <p>Loading market data...</p>
   </div>
+
+    <div style="display: flex; gap: 2rem; margin-top: 2rem; flex-wrap: wrap;">
+  <div style="flex:1; min-width:280px;">
+    <h3 style="color:#22c55e; margin-bottom:0.5rem;">Top Gainers (24h)</h3>
+    <div id="gainers"></div>
+  </div>
+  <div style="flex:1; min-width:280px;">
+    <h3 style="color:#ef4444; margin-bottom:0.5rem;">Top Losers (24h)</h3>
+    <div id="losers"></div>
+  </div>
+</div>
 </section>
   <section class="section">
     <h2>Market Snapshot</h2>
@@ -163,6 +174,8 @@ loadNews();
 <script>
 async function loadMarket() {
   const container = document.getElementById('market-table');
+  const gainersEl = document.getElementById('gainers');
+  const losersEl = document.getElementById('losers');
   if (!container) return;
 
   try {
@@ -170,6 +183,7 @@ async function loadMarket() {
     if (!res.ok) throw new Error('API error');
     const coins = await res.json();
 
+    // Tabel principal
     let html = `
       <table style="width:100%; border-collapse:collapse; background:#1e293b; border-radius:8px; overflow:hidden; font-size:14px;">
         <thead>
@@ -183,6 +197,7 @@ async function loadMarket() {
         </thead>
         <tbody>
     `;
+
     coins.slice(0, 100).forEach((coin, i) => {
       const q = coin.quotes?.USD || {};
       const change = q.percent_change_24h || 0;
@@ -200,12 +215,31 @@ async function loadMarket() {
         </tr>
       `;
     });
-
     html += '</tbody></table>';
     container.innerHTML = html;
+
+    // Gainers & Losers
+    const sorted = [...coins].sort((a, b) => (b.quotes?.USD?.percent_change_24h || 0) - (a.quotes?.USD?.percent_change_24h || 0));
+    const topGainers = sorted.slice(0, 5);
+    const topLosers = sorted.slice(-5).reverse();
+
+    function renderList(list) {
+      return list.map(c => {
+        const ch = c.quotes?.USD?.percent_change_24h || 0;
+        const col = ch >= 0 ? '#22c55e' : '#ef4444';
+        return `<div style="padding:8px 0; border-bottom:1px solid #334155; display:flex; justify-content:space-between;">
+          <span>${c.name} <span style="color:#94a3b8;">${c.symbol}</span></span>
+          <span style="color:${col};">${ch.toFixed(2)}%</span>
+        </div>`;
+      }).join('');
+    }
+
+    if (gainersEl) gainersEl.innerHTML = renderList(topGainers);
+    if (losersEl) losersEl.innerHTML = renderList(topLosers);
+
   } catch (err) {
     console.error(err);
-    container.innerHTML = '<p>Market data unavailable. Try refreshing.</p>';
+    container.innerHTML = '<p>Market data unavailable.</p>';
   }
 }
 loadMarket();
