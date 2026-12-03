@@ -1,6 +1,6 @@
 const SITE_CONFIG = {
   brandName: "CryptoPlace Exchange",
-  affiliateLink: "https://binance.com",
+  affiliateLink: "https://partner.bybit.com/b/CRYPTOPLACE",
   affiliateButtonText: "Buy",
   refreshIntervalMs: 60000
 };
