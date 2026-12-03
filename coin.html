@@ -82,7 +82,7 @@
         document.getElementById("c-vol").textContent = formatMoney(q.volume_24h);
         document.getElementById("c-ath").textContent = q.ath_price < 1 ? "$" + q.ath_price.toFixed(4) : "$" + q.ath_price.toLocaleString(undefined, { maximumFractionDigits: 2 });
         setChangeBadge(document.getElementById("c-7d"), q.percent_change_7d);
-        if (buyBtn) buyBtn.textContent = "Buy " + c.symbol + " on Binance";
+        if (buyBtn) buyBtn.textContent = "Buy " + c.symbol + " on Bybit";
         setChartSymbol("BINANCE:" + c.symbol + "USDT");
       } catch (e) {
         document.getElementById("c-title").textContent = "Coin details unavailable";
