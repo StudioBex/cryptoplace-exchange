@@ -251,81 +251,85 @@ async function loadAllCryptoData() {
     const box = document.getElementById("market-table");
     if (box) box.textContent = "Temporary API limit. Refreshing...";
   }
+}function fillMiniList(elId, list) {
+  const box = document.getElementById(elId);
+  if (!box) return;
+  box.textContent = "";
+  list.forEach(function(c) {
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #334155";
+    const left = document.createElement("span");
+    left.textContent = c.symbol + " (" + c.name + ")";
+    const right = document.createElement("span");
+    const p = c.quotes.USD.price < 1 ? c.quotes.USD.price.toFixed(4) : c.quotes.USD.price.toFixed(2);
+    right.textContent = "$" + p + " ";
+    const badge = document.createElement("span");
+    setChangeBadge(badge, c.quotes.USD.percent_change_24h);
+    right.appendChild(badge);
+    row.appendChild(left);
+    row.appendChild(right);
+    box.appendChild(row);
+  });
 }
 
-async function loadNews() {
-  const box = document.getElementById("news-container");
-  if (!box) return;
+function applyGlobalStats(g) {
+  if (!g) return;
+  if (document.getElementById("mcap")) document.getElementById("mcap").textContent = formatMoney(g.market_cap_usd);
+  if (document.getElementById("vol")) document.getElementById("vol").textContent = formatMoney(g.volume_24h_usd);
+  if (document.getElementById("dom")) document.getElementById("dom").textContent = g.bitcoin_dominance_percentage + "%";
+  if (document.getElementById("global-cap")) document.getElementById("global-cap").textContent = formatMoney(g.market_cap_usd);
+  setChangeBadge(document.getElementById("global-change"), g.market_cap_change_24h);
+}
+function applyCoinsToPage() {
+  const ids = { btc: "btc-bitcoin", eth: "eth-ethereum", sol: "sol-solana" };
+  Object.keys(ids).forEach(function(k) {
+    const coin = allCoinsCache.find(function(c) { return c.id === ids[k]; });
+    if (coin && document.getElementById(k + "-price")) {
+      document.getElementById(k + "-price").textContent = "$" + coin.quotes.USD.price.toLocaleString(undefined, { maximumFractionDigits: k === "sol" ? 2 : 0 });
+      setChangeBadge(document.getElementById(k + "-change"), coin.quotes.USD.percent_change_24h);
+    }
+  });
+  const sorted = allCoinsCache.slice().sort(function(a, b) { return b.quotes.USD.percent_change_24h - a.quotes.USD.percent_change_24h; });
+  fillMiniList("gainers", sorted.slice(0, 3));
+  fillMiniList("losers", sorted.slice(-3).reverse());
+  setupConverter(allCoinsCache);
+  renderMarketTable();
+}
+
+async function loadAllCryptoData() {
+  const cTime = localStorage.getItem("cp_cache_time");
+  const cCoins = localStorage.getItem("cp_cache_coins");
+  const cGlobal = localStorage.getItem("cp_cache_global");
+  if (cTime && cCoins && (Date.now() - Number(cTime) < 120000)) {
+    try {
+      if (cGlobal) applyGlobalStats(JSON.parse(cGlobal));
+      allCoinsCache = JSON.parse(cCoins);
+      applyCoinsToPage();
+      return;
+    } catch (e) {}
+  }
   try {
-    const res = await fetch("https://" + "://rss2json.com" + "/v1/api.json?rss_url=https%3A%2F%2Fcointelegraph.com%2Frss");
-    const data = await res.json();
-    if (data.status === "ok" && data.items && data.items.length > 0) {
-      box.textContent = "";
-      data.items.slice(0, 5).forEach(function(item) {
-        const card = document.createElement("div");
-        card.style.cssText = "background:#1e293b;padding:1rem;border-radius:8px;border:1px solid #334155";
-        const a = document.createElement("a");
-        a.href = item.link;
-        a.target = "_blank";
-        a.rel = "noopener";
-        a.textContent = item.title;
-        a.style.cssText = "color:#60a5fa;font-weight:600;text-decoration:none;font-size:1.05rem";
-        const p = document.createElement("p");
-        p.textContent = "CoinTelegraph • " + item.pubDate.split(" ")[0];
-        p.style.cssText = "margin:0.4rem 0 0;font-size:0.85rem;color:#94a3b8";
-        card.appendChild(a);
-        card.appendChild(p);
-        box.appendChild(card);
-      });
+    const gRes = await fetch("https://" + "coinpaprika.com" + "/v1/global");
+    if (gRes.ok) {
+      const g = await gRes.json();
+      localStorage.setItem("cp_cache_global", JSON.stringify(g));
+      applyGlobalStats(g);
+    }
+  } catch (e) {}
+  try {
+    const tRes = await fetch("https://" + "coinpaprika.com" + "/v1/tickers?quotes=USD&limit=100");
+    if (!tRes.ok) throw new Error("API");
+    allCoinsCache = await tRes.json();
+    localStorage.setItem("cp_cache_coins", JSON.stringify(allCoinsCache));
+    localStorage.setItem("cp_cache_time", String(Date.now()));
+    applyCoinsToPage();
+  } catch (err) {
+    if (cCoins) {
+      allCoinsCache = JSON.parse(cCoins);
+      applyCoinsToPage();
       return;
     }
-    throw new Error("Fallback");
-  } catch (err) {
-    box.textContent = "";
-    const a = document.createElement("a");
-    a.href = "https://cointelegraph.com";
-    a.target = "_blank";
-    a.textContent = "Read Latest Crypto News on CoinTelegraph";
-    a.style.cssText = "color:#60a5fa;font-weight:600";
-    box.appendChild(a);
+    const box = document.getElementById("market-table");
+    if (box) box.textContent = "Temporary API limit. Refreshing...";
   }
 }
-
-document.addEventListener("DOMContentLoaded", function() {
-  loadFiatRates();
-  loadFearAndGreed();
-  loadAllCryptoData();
-  loadNews();
-  setChartSymbol("BINANCE:BTCUSDT");
-  setInterval(loadAllCryptoData, SITE_CONFIG.refreshIntervalMs);
-});
-function calculateDCA() {
-  const monthlyEl = document.getElementById("dca-monthly");
-  const yearsEl = document.getElementById("dca-years");
-  const coinEl = document.getElementById("dca-coin");
-  const investedEl = document.getElementById("dca-invested");
-  const valueEl = document.getElementById("dca-value");
-  const profitEl = document.getElementById("dca-profit");
-  if (!monthlyEl || !yearsEl || !coinEl || !investedEl) return;
-
-  const monthly = parseFloat(monthlyEl.value) || 0;
-  const years = parseInt(yearsEl.value, 10) || 1;
-  const annualRates = { btc: 0.45, eth: 0.38, sol: 0.55 };
-  const rate = annualRates[coinEl.value] || 0.35;
-  const months = years * 12;
-  const totalInvested = monthly * months;
-
-  const monthlyRate = rate / 12;
-  const futureValue = monthly * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate);
-  const profit = futureValue - totalInvested;
-  const pct = totalInvested > 0 ? ((profit / totalInvested) * 100).toFixed(0) : 0;
-
-  investedEl.textContent = "$" + totalInvested.toLocaleString();
-  valueEl.textContent = "$" + Math.round(futureValue).toLocaleString();
-  profitEl.style.color = profit >= 0 ? "#10b981" : "#ef4444";
-  profitEl.textContent = "+$" + Math.round(profit).toLocaleString() + " (+" + pct + "%)";
-}
-
-document.addEventListener("DOMContentLoaded", function() {
-  calculateDCA();
-});
