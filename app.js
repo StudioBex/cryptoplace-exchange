@@ -95,11 +95,29 @@ function setChartSymbol(symbol) {
   const container = document.getElementById("tv-chart-box");
   if (!container) return;
   container.textContent = "";
-  const iframe = document.createElement("iframe");
-  iframe.src = "https://" + "://tradingview.com" + "/widgetembed/?symbol=" + symbol + "&interval=60&hidesidetoolbar=1&theme=dark&style=1&timezone=Etc%2FUTC&locale=en";
-  iframe.style.cssText = "width:100%;height:400px;border:none;border-radius:8px";
-  container.appendChild(iframe);
+  const widgetDiv = document.createElement("div");
+  widgetDiv.style.cssText = "height:420px;width:100%";
+  const script = document.createElement("script");
+  script.type = "text/javascript";
+  script.src = "https://" + "s3.tradingview.com" + "/external-embedding/embed-widget-advanced-chart.js";
+  script.async = true;
+  script.textContent = JSON.stringify({
+    autosize: true,
+    symbol: symbol,
+    interval: "60",
+    timezone: "Etc/UTC",
+    theme: "dark",
+    style: "1",
+    locale: "en",
+    hide_top_toolbar: false,
+    allow_symbol_change: true,
+    calendar: false,
+    support_host: "https://" + "www.tradingview.com"
+  });
+  widgetDiv.appendChild(script);
+  container.appendChild(widgetDiv);
 }
+
 function makeCell(text, styleText) {
   const td = document.createElement("td");
   td.textContent = text;
