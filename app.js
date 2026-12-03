@@ -333,3 +333,75 @@ async function loadAllCryptoData() {
     if (box) box.textContent = "Temporary API limit. Refreshing...";
   }
 }
+async function loadNews() {
+  const box = document.getElementById("news-container");
+  if (!box) return;
+  try {
+    const res = await fetch("https://" + "rss2json.com" + "/v1/api.json?rss_url=https%3A%2F%2Fcointelegraph.com%2Frss");
+    const data = await res.json();
+    if (data.status === "ok" && data.items && data.items.length > 0) {
+      box.textContent = "";
+      data.items.slice(0, 5).forEach(function(item) {
+        const card = document.createElement("div");
+        card.style.cssText = "background:#1e293b;padding:1rem;border-radius:8px;border:1px solid #334155";
+        const a = document.createElement("a");
+        a.href = item.link;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = item.title;
+        a.style.cssText = "color:#60a5fa;font-weight:600;text-decoration:none;font-size:1.05rem";
+        const p = document.createElement("p");
+        p.textContent = "CoinTelegraph • " + item.pubDate.split(" ")[0];
+        p.style.cssText = "margin:0.4rem 0 0;font-size:0.85rem;color:#94a3b8";
+        card.appendChild(a);
+        card.appendChild(p);
+        box.appendChild(card);
+      });
+      return;
+    }
+    throw new Error("Fallback");
+  } catch (err) {
+    box.textContent = "";
+    const a = document.createElement("a");
+    a.href = "https://cointelegraph.com";
+    a.target = "_blank";
+    a.textContent = "Read Latest Crypto News on CoinTelegraph";
+    a.style.cssText = "color:#60a5fa;font-weight:600";
+    box.appendChild(a);
+  }
+}
+
+function calculateDCA() {
+  const monthlyEl = document.getElementById("dca-monthly");
+  const yearsEl = document.getElementById("dca-years");
+  const coinEl = document.getElementById("dca-coin");
+  const investedEl = document.getElementById("dca-invested");
+  const valueEl = document.getElementById("dca-value");
+  const profitEl = document.getElementById("dca-profit");
+  if (!monthlyEl || !yearsEl || !coinEl || !investedEl) return;
+  const monthly = parseFloat(monthlyEl.value) || 0;
+  const years = parseInt(yearsEl.value, 10) || 1;
+  const annualRates = { btc: 0.45, eth: 0.38, sol: 0.55 };
+  const rate = annualRates[coinEl.value] || 0.35;
+  const months = years * 12;
+  const totalInvested = monthly * months;
+  const monthlyRate = rate / 12;
+  const futureValue = monthly * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate);
+  const profit = futureValue - totalInvested;
+  const pct = totalInvested > 0 ? ((profit / totalInvested) * 100).toFixed(0) : 0;
+  investedEl.textContent = "$" + totalInvested.toLocaleString();
+  valueEl.textContent = "$" + Math.round(futureValue).toLocaleString();
+  profitEl.style.color = profit >= 0 ? "#10b981" : "#ef4444";
+  profitEl.textContent = "+$" + Math.round(profit).toLocaleString() + " (+" + pct + "%)";
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  loadFiatRates();
+  loadFearAndGreed();
+  loadAllCryptoData();
+  loadNews();
+  calculateDCA();
+  setChartSymbol("BINANCE:BTCUSDT");
+  setInterval(loadAllCryptoData, SITE_CONFIG.refreshIntervalMs);
+});
+
