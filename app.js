@@ -132,9 +132,9 @@ function renderMarketTable() {
   const favEl = document.getElementById("only-watchlist");
   const q = searchEl ? searchEl.value.toLowerCase().trim() : "";
   const onlyFav = favEl ? favEl.checked : false;
-  const list = allCoinsCache.filter(function(c) {
+      const list = allCoinsCache.filter(function(c) {
     return (c.name.toLowerCase().includes(q) || c.symbol.toLowerCase().includes(q)) && (!onlyFav || watchlist.includes(c.id));
-  });
+  }).slice(0, 50);
   box.textContent = "";
   if (list.length === 0) {
     const p = document.createElement("p");
@@ -231,7 +231,7 @@ async function loadAllCryptoData() {
   } catch (e) {}
 
   try {
-    const tRes = await fetch("https://" + "api.coinpaprika.com" + "/v1/tickers?quotes=USD&limit=50");
+    const tRes = await fetch("https://" + "api.coinpaprika.com" + "/v1/tickers?quotes=USD&limit=100");
     if (!tRes.ok) throw new Error("API");
     allCoinsCache = await tRes.json();
     const ids = { btc: "btc-bitcoin", eth: "eth-ethereum", sol: "sol-solana" };
