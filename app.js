@@ -366,33 +366,40 @@ function calculateDCA() {
 
 function renderPromoBanner() {
   const slot = document.getElementById("promo-banner-slot");
-  if (!slot || !SITE_CONFIG.promoBanner || !SITE_CONFIG.promoBanner.active) return;
-  const p = SITE_CONFIG.promoBanner;
+  if (!slot || !SITE_CONFIG.promoBanners) return;
+  const activeList = SITE_CONFIG.promoBanners.filter(function(b) { return b.active; });
+  if (activeList.length === 0) return;
   slot.textContent = "";
-  const box = document.createElement("div");
-  box.style.cssText = "background:linear-gradient(90deg, #1e3a8a 0%, #312e81 100%);border:1px solid #4f46e5;border-radius:10px;padding:1rem 1.5rem;margin:1.5rem 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem";
-  const left = document.createElement("div");
-  const badge = document.createElement("span");
-  badge.textContent = p.badge;
-  badge.style.cssText = "background:#f59e0b;color:#0f172a;font-size:0.75rem;font-weight:700;padding:2px 8px;border-radius:4px;display:inline-block;margin-bottom:4px";
-  const h3 = document.createElement("div");
-  h3.textContent = p.title;
-  h3.style.cssText = "font-size:1.1rem;font-weight:700;color:#fff";
-  const sub = document.createElement("div");
-  sub.textContent = p.subtitle;
-  sub.style.cssText = "font-size:0.85rem;color:#cbd5e1;margin-top:2px";
-  left.appendChild(badge);
-  left.appendChild(h3);
-  left.appendChild(sub);
-  const btn = document.createElement("a");
-  btn.href = p.link;
-  btn.target = "_blank";
-  btn.rel = "noopener sponsored";
-  btn.textContent = p.buttonText;
-  btn.style.cssText = "background:#22c55e;color:#0f172a;padding:0.7rem 1.3rem;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.9rem;white-space:nowrap";
-  box.appendChild(left);
-  box.appendChild(btn);
-  slot.appendChild(box);
+  const grid = document.createElement("div");
+  grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1rem;margin:1.5rem 0";
+  activeList.forEach(function(p) {
+    const box = document.createElement("div");
+    box.style.cssText = "background:" + p.bg + ";border:1px solid " + p.border + ";border-radius:10px;padding:1.1rem 1.3rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.8rem";
+    const left = document.createElement("div");
+    left.style.cssText = "flex:1;min-width:190px";
+    const badge = document.createElement("span");
+    badge.textContent = p.badge;
+    badge.style.cssText = "background:#f59e0b;color:#0f172a;font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:4px;display:inline-block;margin-bottom:4px";
+    const h3 = document.createElement("div");
+    h3.textContent = p.title;
+    h3.style.cssText = "font-size:1.05rem;font-weight:700;color:#fff";
+    const sub = document.createElement("div");
+    sub.textContent = p.subtitle;
+    sub.style.cssText = "font-size:0.82rem;color:#cbd5e1;margin-top:3px";
+    left.appendChild(badge);
+    left.appendChild(h3);
+    left.appendChild(sub);
+    const btn = document.createElement("a");
+    btn.href = p.link;
+    btn.target = "_blank";
+    btn.rel = "noopener sponsored";
+    btn.textContent = p.buttonText;
+    btn.style.cssText = "background:#22c55e;color:#0f172a;padding:0.65rem 1.1rem;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.85rem;white-space:nowrap";
+    box.appendChild(left);
+    box.appendChild(btn);
+    grid.appendChild(box);
+  });
+  slot.appendChild(grid);
 }
 
 document.addEventListener("DOMContentLoaded", function() {
