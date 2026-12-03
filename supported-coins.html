@@ -18,10 +18,10 @@
         <h1 style="margin:0;">Supported Cryptocurrencies</h1>
         <p style="color:#94a3b8; margin:4px 0 0;">Live market data for the top 100 digital assets.</p>
       </div>
-      <input type="text" id="top100-search" placeholder="Filter 100 coins (e.g. BTC, ADA, XRP)..." oninput="filterTop100()" style="padding:0.7rem 1rem; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#fff; min-width:260px;">
+      <input type="text" id="coin-search" placeholder="Filter 100 coins (e.g. BTC, ADA, XRP)..." oninput="renderMarketTable()" style="padding:0.7rem 1rem; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#fff; min-width:260px;">
     </div>
 
-    <div id="top100-box" style="overflow-x:auto; background:#1e293b; border-radius:10px; padding:1rem; border:1px solid #334155;">
+    <div id="market-table" style="overflow-x:auto; background:#1e293b; border-radius:10px; padding:1rem; border:1px solid #334155;">
       <p>Loading top 100 cryptocurrencies...</p>
     </div>
   </main>
@@ -34,72 +34,5 @@
   </footer>
 
   <script src="/app.js"></script>
-  <script>
-    let top100List = [];
-    function filterTop100() {
-      const box = document.getElementById("top100-box");
-      const q = (document.getElementById("top100-search").value || "").toLowerCase().trim();
-      const filtered = top100List.filter(function(c) {
-        return c.name.toLowerCase().includes(q) || c.symbol.toLowerCase().includes(q);
-      });
-      box.textContent = "";
-      const table = document.createElement("table");
-      table.style.cssText = "width:100%;border-collapse:collapse;text-align:left;min-width:650px";
-      const thead = document.createElement("thead");
-      const hRow = document.createElement("tr");
-      hRow.style.cssText = "border-bottom:1px solid #334155;color:#94a3b8;font-size:0.85rem";
-      ["#", "Asset", "Price", "24h %", "Market Cap", "Trade"].forEach(function(h, i) {
-        const th = document.createElement("th");
-        th.textContent = h;
-        th.style.cssText = i === 5 ? "padding:10px;text-align:right" : "padding:10px";
-        hRow.appendChild(th);
-      });
-      thead.appendChild(hRow);
-      table.appendChild(thead);
-      const tbody = document.createElement("tbody");
-      filtered.forEach(function(c) {
-        const qd = c.quotes.USD;
-        const tr = document.createElement("tr");
-        tr.style.cssText = "border-bottom:1px solid #334155";
-        tr.appendChild(makeCell(c.rank, "padding:12px 10px;color:#94a3b8"));
-        const nameTd = document.createElement("td");
-        nameTd.style.cssText = "padding:12px 10px;font-weight:600";
-        const a = document.createElement("a");
-        a.href = "/coin.html?id=" + c.id;
-        a.textContent = c.name + " (" + c.symbol + ")";
-        a.style.cssText = "color:#f8fafc;text-decoration:none";
-        nameTd.appendChild(a);
-        tr.appendChild(nameTd);
-        const pStr = qd.price < 1 ? "$" + qd.price.toFixed(4) : "$" + qd.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        tr.appendChild(makeCell(pStr, "padding:12px 10px;font-weight:600"));
-        const td24 = makeCell("");
-        setChangeBadge(td24, qd.percent_change_24h);
-        tr.appendChild(td24);
-        tr.appendChild(makeCell(formatMoney(qd.market_cap), "padding:12px 10px;color:#cbd5e1"));
-        const actTd = makeCell("", "padding:12px 10px;text-align:right");
-        const btn = document.createElement("a");
-        btn.href = SITE_CONFIG.affiliateLink;
-        btn.target = "_blank";
-        btn.rel = "noopener sponsored";
-        btn.textContent = "Trade on Bybit";
-        btn.style.cssText = "background:#2563eb;color:#fff;padding:6px 12px;border-radius:6px;text-decoration:none;font-size:0.85rem;font-weight:600";
-        actTd.appendChild(btn);
-        tr.appendChild(actTd);
-        tbody.appendChild(tr);
-      });
-      table.appendChild(tbody);
-      box.appendChild(table);
-    }
-
-    document.addEventListener("DOMContentLoaded", async function() {
-      try {
-                const res = await fetch("https://" + "coinpaprika.com" + "/v1/tickers?quotes=USD&limit=100");
-        top100List = await res.json();
-        filterTop100();
-      } catch (e) {
-        document.getElementById("top100-box").textContent = "Unable to load coins right now.";
-      }
-    });
-  </script>
 </body>
 </html>
