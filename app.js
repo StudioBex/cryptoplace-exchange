@@ -299,3 +299,33 @@ document.addEventListener("DOMContentLoaded", function() {
   setChartSymbol("BINANCE:BTCUSDT");
   setInterval(loadAllCryptoData, SITE_CONFIG.refreshIntervalMs);
 });
+function calculateDCA() {
+  const monthlyEl = document.getElementById("dca-monthly");
+  const yearsEl = document.getElementById("dca-years");
+  const coinEl = document.getElementById("dca-coin");
+  const investedEl = document.getElementById("dca-invested");
+  const valueEl = document.getElementById("dca-value");
+  const profitEl = document.getElementById("dca-profit");
+  if (!monthlyEl || !yearsEl || !coinEl || !investedEl) return;
+
+  const monthly = parseFloat(monthlyEl.value) || 0;
+  const years = parseInt(yearsEl.value, 10) || 1;
+  const annualRates = { btc: 0.45, eth: 0.38, sol: 0.55 };
+  const rate = annualRates[coinEl.value] || 0.35;
+  const months = years * 12;
+  const totalInvested = monthly * months;
+
+  const monthlyRate = rate / 12;
+  const futureValue = monthly * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate);
+  const profit = futureValue - totalInvested;
+  const pct = totalInvested > 0 ? ((profit / totalInvested) * 100).toFixed(0) : 0;
+
+  investedEl.textContent = "$" + totalInvested.toLocaleString();
+  valueEl.textContent = "$" + Math.round(futureValue).toLocaleString();
+  profitEl.style.color = profit >= 0 ? "#10b981" : "#ef4444";
+  profitEl.textContent = "+$" + Math.round(profit).toLocaleString() + " (+" + pct + "%)";
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  calculateDCA();
+});
