@@ -41,7 +41,7 @@ async function loadFearAndGreed() {
   const labelEl = document.getElementById("fng-label");
   if (!el) return;
   try {
-    const res = await fetch("https://alternative.me");
+    const res = await fetch("https://" + "api.alternative.me" + "/fng/");
     const data = await res.json();
     const item = data.data[0];
     const val = parseInt(item.value, 10);
@@ -56,7 +56,7 @@ async function loadFearAndGreed() {
 
 async function loadFiatRates() {
   try {
-    const res = await fetch("https://er-api.com");
+    const res = await fetch("https://" + "://er-api.com" + "/v6/latest/USD");
     const data = await res.json();
     if (data && data.rates) {
       fiatRates.EUR = data.rates.EUR || 0.92;
@@ -96,7 +96,7 @@ function setChartSymbol(symbol) {
   if (!container) return;
   container.textContent = "";
   const iframe = document.createElement("iframe");
-  iframe.src = "https://tradingview.com" + symbol + "&interval=60&hidesidetoolbar=1&theme=dark&style=1&timezone=Etc%2FUTC&locale=en";
+  iframe.src = "https://" + "://tradingview.com" + "/widgetembed/?symbol=" + symbol + "&interval=60&hidesidetoolbar=1&theme=dark&style=1&timezone=Etc%2FUTC&locale=en";
   iframe.style.cssText = "width:100%;height:400px;border:none;border-radius:8px";
   container.appendChild(iframe);
 }
@@ -201,7 +201,7 @@ function fillMiniList(elId, list) {
 
 async function loadAllCryptoData() {
   try {
-    const gRes = await fetch("https://coinpaprika.com");
+    const gRes = await fetch("https://" + "api.coinpaprika.com" + "/v1/global");
     if (gRes.ok) {
       const g = await gRes.json();
       if (document.getElementById("mcap")) document.getElementById("mcap").textContent = formatMoney(g.market_cap_usd);
@@ -213,7 +213,7 @@ async function loadAllCryptoData() {
   } catch (e) {}
 
   try {
-    const tRes = await fetch("https://coinpaprika.com");
+    const tRes = await fetch("https://" + "api.coinpaprika.com" + "/v1/tickers?quotes=USD&limit=50");
     if (!tRes.ok) throw new Error("API");
     allCoinsCache = await tRes.json();
     const ids = { btc: "btc-bitcoin", eth: "eth-ethereum", sol: "sol-solana" };
@@ -239,7 +239,7 @@ async function loadNews() {
   const box = document.getElementById("news-container");
   if (!box) return;
   try {
-    const res = await fetch("https://rss2json.com");
+    const res = await fetch("https://" + "://rss2json.com" + "/v1/api.json?rss_url=https%3A%2F%2Fcointelegraph.com%2Frss");
     const data = await res.json();
     if (data.status === "ok" && data.items && data.items.length > 0) {
       box.textContent = "";
