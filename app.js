@@ -309,7 +309,7 @@ async function loadAllCryptoData() {
     } catch (e) {}
   }
   try {
-    const gRes = await fetch("https://" + "coinpaprika.com" + "/v1/global");
+    const gRes = await fetch("https://" + "api." + "coinpaprika.com" + "/v1/global");
     if (gRes.ok) {
       const g = await gRes.json();
       localStorage.setItem("cp_cache_global", JSON.stringify(g));
@@ -317,7 +317,7 @@ async function loadAllCryptoData() {
     }
   } catch (e) {}
   try {
-    const tRes = await fetch("https://" + "coinpaprika.com" + "/v1/tickers?quotes=USD&limit=100");
+    const tRes = await fetch("https://" + "api." + "coinpaprika.com" + "/v1/tickers?quotes=USD&limit=100");
     if (!tRes.ok) throw new Error("API");
     allCoinsCache = await tRes.json();
     localStorage.setItem("cp_cache_coins", JSON.stringify(allCoinsCache));
@@ -337,7 +337,7 @@ async function loadNews() {
   const box = document.getElementById("news-container");
   if (!box) return;
   try {
-    const res = await fetch("https://" + "rss2json.com" + "/v1/api.json?rss_url=https%3A%2F%2Fcointelegraph.com%2Frss");
+    const res = await fetch("https://" + "api." + "rss2json.com" + "/v1/api.json?rss_url=https%3A%2F%2Fcointelegraph.com%2Frss");
     const data = await res.json();
     if (data.status === "ok" && data.items && data.items.length > 0) {
       box.textContent = "";
