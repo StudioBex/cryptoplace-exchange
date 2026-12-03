@@ -52,3 +52,43 @@
       <div id="tv-chart-box"></div>
     </section>
   </main>
+    <footer>
+    <a href="/privacy.html">Privacy</a>
+    <a href="/terms.html">Terms</a>
+    <a href="/contact.html">Contact</a>
+    <p>© 2026 CryptoPlace Exchange</p>
+  </footer>
+
+  <script src="/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async function() {
+      const params = new URLSearchParams(window.location.search);
+      const coinId = params.get("id") || "btc-bitcoin";
+      const buyBtn = document.getElementById("c-buy-btn");
+      if (buyBtn && typeof SITE_CONFIG !== "undefined") {
+        buyBtn.href = SITE_CONFIG.affiliateLink;
+      }
+      try {
+        const res = await fetch("https://" + "://coinpaprika.com" + "/v1/tickers/" + coinId);
+        if (!res.ok) throw new Error("Coin not found");
+        const c = await res.json();
+        const q = c.quotes.USD;
+        document.title = c.name + " (" + c.symbol + ") Live Price & Chart – CryptoPlace Exchange";
+        document.getElementById("c-title").textContent = c.name + " (" + c.symbol + ")";
+        document.getElementById("c-rank").textContent = "Market Cap Rank #" + c.rank;
+        document.getElementById("c-price").textContent = q.price < 1 ? "$" + q.price.toFixed(4) : "$" + q.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        setChangeBadge(document.getElementById("c-change"), q.percent_change_24h);
+        document.getElementById("c-mcap").textContent = formatMoney(q.market_cap);
+        document.getElementById("c-vol").textContent = formatMoney(q.volume_24h);
+        document.getElementById("c-ath").textContent = q.ath_price < 1 ? "$" + q.ath_price.toFixed(4) : "$" + q.ath_price.toLocaleString(undefined, { maximumFractionDigits: 2 });
+        setChangeBadge(document.getElementById("c-7d"), q.percent_change_7d);
+        if (buyBtn) buyBtn.textContent = "Buy " + c.symbol + " on Binance";
+        setChartSymbol("BINANCE:" + c.symbol + "USDT");
+      } catch (e) {
+        document.getElementById("c-title").textContent = "Coin details unavailable";
+      }
+    });
+  </script>
+</body>
+</html>
+
