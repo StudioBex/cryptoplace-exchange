@@ -2,8 +2,17 @@ const SITE_CONFIG = {
   brandName: "CryptoPlace Exchange",
   affiliateLink: "https://" + "bybit.com" + "/b/CRYPTOPLACE",
   affiliateButtonText: "Buy",
-  refreshIntervalMs: 60000
+  refreshIntervalMs: 60000,
+  promoBanner: {
+    active: true,
+    badge: "LIMITED EVENT • DEC 1 – DEC 31",
+    title: "🎄 Bybit Advent Calendar: €20,000 Prize Pool in EURC",
+    subtitle: "Register via CryptoPlace Exchange and unlock daily holiday rewards before Dec 31.",
+    buttonText: "Claim €20,000 Promo →",
+    link: "https://" + "bybit.com" + "/b/aff_65689_169435"
+  }
 };
+
 
 let allCoinsCache = [];
 let fiatRates = { USD: 1, EUR: 0.92, RON: 4.58 };
@@ -342,7 +351,39 @@ function calculateDCA() {
   profitEl.textContent = "+$" + Math.round(profit).toLocaleString() + " (+" + pct + "%)";
 }
 
+function renderPromoBanner() {
+  const slot = document.getElementById("promo-banner-slot");
+  if (!slot || !SITE_CONFIG.promoBanner || !SITE_CONFIG.promoBanner.active) return;
+  const p = SITE_CONFIG.promoBanner;
+  slot.textContent = "";
+  const box = document.createElement("div");
+  box.style.cssText = "background:linear-gradient(90deg, #1e3a8a 0%, #312e81 100%);border:1px solid #4f46e5;border-radius:10px;padding:1rem 1.5rem;margin:1.5rem 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem";
+  const left = document.createElement("div");
+  const badge = document.createElement("span");
+  badge.textContent = p.badge;
+  badge.style.cssText = "background:#f59e0b;color:#0f172a;font-size:0.75rem;font-weight:700;padding:2px 8px;border-radius:4px;display:inline-block;margin-bottom:4px";
+  const h3 = document.createElement("div");
+  h3.textContent = p.title;
+  h3.style.cssText = "font-size:1.1rem;font-weight:700;color:#fff";
+  const sub = document.createElement("div");
+  sub.textContent = p.subtitle;
+  sub.style.cssText = "font-size:0.85rem;color:#cbd5e1;margin-top:2px";
+  left.appendChild(badge);
+  left.appendChild(h3);
+  left.appendChild(sub);
+  const btn = document.createElement("a");
+  btn.href = p.link;
+  btn.target = "_blank";
+  btn.rel = "noopener sponsored";
+  btn.textContent = p.buttonText;
+  btn.style.cssText = "background:#22c55e;color:#0f172a;padding:0.7rem 1.3rem;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.9rem;white-space:nowrap";
+  box.appendChild(left);
+  box.appendChild(btn);
+  slot.appendChild(box);
+}
+
 document.addEventListener("DOMContentLoaded", function() {
+  renderPromoBanner();
   loadFiatRates();
   loadFearAndGreed();
   loadAllCryptoData();
@@ -351,3 +392,4 @@ document.addEventListener("DOMContentLoaded", function() {
   setChartSymbol("BINANCE:BTCUSDT");
   setInterval(loadAllCryptoData, SITE_CONFIG.refreshIntervalMs);
 });
+
