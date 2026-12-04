@@ -1,31 +1,337 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ro">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Security – CryptoPlace Exchange</title>
-  <meta name="description" content="Security practices at CryptoPlace Exchange.">
+  <title>Securitate – CryptoPlace Exchange, 100% non-custodial</title>
+  <meta name="description" content="CryptoPlace Exchange este 100% non-custodial: nu cerem niciodată fonduri, parole sau chei private. Află cele 4 reguli de aur ale securității crypto și tranzacționează prin partenerul nostru auditat, Bybit.">
+  <link rel="canonical" href="https://cryptoplace.exchange/security.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ro_RO">
+  <meta property="og:site_name" content="CryptoPlace Exchange">
+  <meta property="og:title" content="Securitate – CryptoPlace Exchange, 100% non-custodial">
+  <meta property="og:description" content="Nu cerem fonduri, parole sau chei private. Cele 4 reguli de aur ale securității crypto și partenerul nostru auditat, Bybit.">
+  <meta property="og:url" content="https://cryptoplace.exchange/security.html">
   <link rel="stylesheet" href="/style.css">
+  <style>
+    :root {
+      --sec-bg: #0f172a;
+      --sec-card: #1e293b;
+      --sec-border: #334155;
+      --sec-muted: #94a3b8;
+      --sec-green: #22c55e;
+      --sec-green-hover: #4ade80;
+    }
+
+    .sec-page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .sec-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 2.25rem 1.75rem;
+      margin-bottom: 2.25rem;
+    }
+
+    .sec-badge {
+      display: inline-block;
+      background: #064e3b;
+      color: #6ee7b7;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .sec-hero h1 {
+      font-size: 2.35rem;
+      font-weight: 700;
+      margin: 0.8rem 0 0.75rem;
+      line-height: 1.2;
+      color: #f8fafc;
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .sec-hero p {
+      color: var(--sec-muted);
+      font-size: 1.08rem;
+      line-height: 1.65;
+      margin: 0;
+      max-width: 44rem;
+    }
+
+    .sec-page h2 {
+      font-size: 1.55rem;
+      color: #f1f5f9;
+      margin: 0 0 0.75rem;
+    }
+
+    .sec-lead {
+      color: var(--sec-muted);
+      margin: 0 0 1.4rem;
+      max-width: 46rem;
+    }
+
+    .sec-points {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.15rem;
+      margin: 0 0 2.75rem;
+    }
+
+    .sec-card {
+      background: var(--sec-card);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 1.45rem 1.3rem;
+    }
+
+    .sec-icon {
+      width: 2.6rem;
+      height: 2.6rem;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: #0f172a;
+      border: 1px solid #334155;
+      margin-bottom: 0.9rem;
+      color: #34d399;
+    }
+
+    .sec-icon svg {
+      width: 1.35rem;
+      height: 1.35rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .sec-card h3 {
+      color: #f8fafc;
+      font-size: 1.08rem;
+      margin: 0 0 0.45rem;
+    }
+
+    .sec-card p {
+      color: #cbd5e1;
+      margin: 0;
+    }
+
+    .sec-rules {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.15rem;
+      margin: 0 0 0.5rem;
+      list-style: none;
+      padding: 0;
+      counter-reset: sec-rule;
+    }
+
+    .sec-rule {
+      counter-increment: sec-rule;
+      background: var(--sec-card);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 1.5rem 1.35rem 1.4rem;
+    }
+
+    .sec-rule-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.1rem;
+      height: 2.1rem;
+      padding: 0 0.45rem;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .sec-rule-num::before {
+      content: counter(sec-rule);
+    }
+
+    .sec-rule h3 {
+      color: #f8fafc;
+      font-size: 1.12rem;
+      margin: 0 0 0.5rem;
+    }
+
+    .sec-rule p {
+      color: #cbd5e1;
+      margin: 0;
+    }
+
+    .sec-cta-card {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 3rem 2rem;
+      text-align: center;
+      margin-top: 2.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sec-cta-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(34, 197, 94, 0.12), transparent 60%);
+      pointer-events: none;
+    }
+
+    .sec-cta-card h2 {
+      font-size: 1.85rem;
+      margin: 0 0 0.75rem;
+      color: #f8fafc;
+      position: relative;
+    }
+
+    .sec-cta-card > p {
+      color: var(--sec-muted);
+      font-size: 1.08rem;
+      max-width: 38rem;
+      margin: 0 auto 1.75rem;
+      position: relative;
+    }
+
+    .sec-cta-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: var(--sec-green);
+      color: #0f172a;
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: 1.1rem 2.2rem;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.4), 0 0 40px rgba(34, 197, 94, 0.15);
+      position: relative;
+    }
+
+    .sec-cta-button:hover {
+      background: var(--sec-green-hover);
+      color: #0f172a;
+      transform: translateY(-2px);
+      box-shadow: 0 0 30px rgba(34, 197, 94, 0.6), 0 0 60px rgba(34, 197, 94, 0.25);
+    }
+
+    .sec-cta-button:focus-visible,
+    .sec-card a:focus-visible {
+      outline: 2px solid #4ade80;
+      outline-offset: 3px;
+    }
+
+    .sec-note {
+      margin: 1.35rem auto 0;
+      max-width: 40rem;
+      font-size: 0.85rem;
+      color: var(--sec-muted);
+      position: relative;
+    }
+
+    @media (max-width: 900px) {
+      .sec-points { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .sec-hero h1 { font-size: 1.85rem; }
+      .sec-rules { grid-template-columns: 1fr; }
+      .sec-cta-card { padding: 2rem 1.25rem; }
+      .sec-cta-button { font-size: 1rem; padding: 1rem 1.4rem; width: 100%; }
+    }
+  </style>
 </head>
-  <body>
+<body>
   <div id="header"></div>
   <script src="/header.js"></script>
-  
 
-  <div class="container">
-    <h1>Security</h1>
-    <p>Protecting user funds and data is our highest priority.</p>
+  <main class="sec-page">
+    <header class="sec-hero">
+      <span class="sec-badge">100% NON-CUSTODIAL</span>
+      <h1>Securitate fără compromisuri</h1>
+      <p>CryptoPlace Exchange nu păstrează, nu cere și nu are acces la fondurile tale. Suntem un instrument de analiză a pieței: tu rămâi propriul custode.</p>
+    </header>
 
-    <h2>What we focus on</h2>
-    <ul>
-      <li>Strong account protection</li>
-      <li>Secure infrastructure</li>
-      <li>Transparent operations</li>
-      <li>Regular security reviews</li>
-    </ul>
+    <section aria-labelledby="sec-noncustodial-title">
+      <h2 id="sec-noncustodial-title">De ce CryptoPlace Exchange este 100% non-custodial</h2>
+      <p class="sec-lead">Nu deschizi un portofel la noi și nu ne transferi criptomonede. Nu avem cum să-ți mișcăm, să-ți blocăm sau să-ți pierdem activele, pentru că nu le deținem niciodată.</p>
+      <div class="sec-points">
+        <article class="sec-card">
+          <div class="sec-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M12 3l8 4v5c0 5-3.4 8.4-8 9.5C7.4 20.4 4 17 4 12V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+          </div>
+          <h3>Nu cerem fonduri</h3>
+          <p>Pe CryptoPlace nu există depozite, retrageri sau custodie. Analizezi piața aici; fondurile rămân în portofelul sau pe exchange-ul pe care îl controlezi tu.</p>
+        </article>
+        <article class="sec-card">
+          <div class="sec-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          </div>
+          <h3>Nu cerem parole</h3>
+          <p>Nu îți vom solicita parola de la un exchange, un e-mail sau un portofel. Dacă cineva care pretinde că e CryptoPlace ți-o cere, este o încercare de fraudă.</p>
+        </article>
+        <article class="sec-card">
+          <div class="sec-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><circle cx="8" cy="12" r="3"/><circle cx="16" cy="12" r="3"/><path d="M11 12h2"/></svg>
+          </div>
+          <h3>Nu cerem chei private</h3>
+          <p>Cheile private, seed phrase-ul și fraza de recuperare rămân exclusiv la tine. Nu le introduce niciodată pe acest site și nu le trimite nimănui.</p>
+        </article>
+      </div>
+    </section>
 
-    <p style="margin-top:1.5rem;">Full security details will be published before launch.</p>
-  </div>
+    <section aria-labelledby="sec-rules-title">
+      <h2 id="sec-rules-title">Cele 4 reguli de aur ale securității crypto</h2>
+      <p class="sec-lead">Indiferent unde tranzacționezi, aceste practici reduc drastic riscul de a-ți pierde accesul la fonduri.</p>
+      <ol class="sec-rules">
+        <li class="sec-rule">
+          <span class="sec-rule-num" aria-hidden="true"></span>
+          <h3>Activează autentificarea în doi pași (2FA)</h3>
+          <p>Protejează fiecare cont de exchange sau serviciu cu 2FA. Preferă o aplicație de autentificare în locul SMS-ului, care este mai vulnerabil la porting și interceptare.</p>
+        </li>
+        <li class="sec-rule">
+          <span class="sec-rule-num" aria-hidden="true"></span>
+          <h3>Folosește un portofel hardware (Ledger sau Trezor)</h3>
+          <p>Pentru sume importante, păstrează activele pe un dispozitiv dedicat, precum Ledger sau Trezor. Exchange-urile sunt pentru tranzacționare, nu pentru depozitare pe termen lung.</p>
+        </li>
+        <li class="sec-rule">
+          <span class="sec-rule-num" aria-hidden="true"></span>
+          <h3>Verifică întotdeauna adresele</h3>
+          <p>Înainte de orice transfer, compară adresa completă — nu doar începutul și sfârșitul. Un singur caracter greșit sau o adresă înlocuită de malware înseamnă fonduri pierdute.</p>
+        </li>
+        <li class="sec-rule">
+          <span class="sec-rule-num" aria-hidden="true"></span>
+          <h3>Evită linkurile de phishing</h3>
+          <p>Accesează site-urile dintr-un bookmark salvat, nu din mesaje, reclame sau e-mailuri neașteptate. Verifică domeniul înainte să te autentifici sau să conectezi un portofel.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="sec-cta-card" aria-labelledby="sec-cta-title">
+      <h2 id="sec-cta-title">Tranzacționează prin partenerul nostru auditat, Bybit</h2>
+      <p>Când ești gata să deschizi un cont, îți recomandăm Bybit, partenerul nostru auditat. CryptoPlace nu deține fondurile tale: tu alegi platforma și rămâi în control.</p>
+      <a class="sec-cta-button" data-affiliate-cta href="#" target="_blank" rel="noopener sponsored">Deschide cont pe Bybit →</a>
+      <p class="sec-note">CryptoPlace Exchange poate primi un comision dacă deschizi un cont prin linkul nostru de parteneriat. Tranzacționarea implică riscuri. Bonusurile și termenii sunt stabiliți de Bybit și se pot modifica.</p>
+    </section>
+  </main>
 
   <footer>
     <a href="/privacy.html">Privacy</a>
@@ -33,5 +339,19 @@
     <a href="/contact.html">Contact</a>
     <p>© 2026 CryptoPlace Exchange</p>
   </footer>
+
+  <script src="/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var href = (typeof SITE_CONFIG !== "undefined" && SITE_CONFIG && SITE_CONFIG.affiliateLink)
+        ? SITE_CONFIG.affiliateLink
+        : "https://" + "partner." + "bybit.com" + "/b/CRYPTOPLACE";
+      document.querySelectorAll("[data-affiliate-cta]").forEach(function (el) {
+        el.href = href;
+        el.target = "_blank";
+        el.rel = "noopener sponsored";
+      });
+    });
+  </script>
 </body>
 </html>
