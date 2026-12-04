@@ -1,34 +1,281 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ro">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>How it Works – CryptoPlace Exchange</title>
-  <meta name="description" content="Learn how CryptoPlace Exchange works and how to get started.">
+  <title>Cum funcționează CryptoPlace Exchange – Ghid în 4 pași pentru începători</title>
+  <meta name="description" content="Ghid vizual pentru începători: analizează piața live și semnalele tehnice pe CryptoPlace, simulează investiția cu Calculatorul DCA, compară taxele și deschide un cont Bybit cu codul CRYPTOPLACE pentru un bonus de până la $5,130.">
+  <link rel="canonical" href="https://cryptoplace.exchange/how-it-works.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ro_RO">
+  <meta property="og:site_name" content="CryptoPlace Exchange">
+  <meta property="og:title" content="Cum funcționează CryptoPlace Exchange – Ghid în 4 pași pentru începători">
+  <meta property="og:description" content="Analizează piața live, simulează investiția cu Calculatorul DCA, compară taxele și deschide un cont Bybit cu codul CRYPTOPLACE.">
+  <meta property="og:url" content="https://cryptoplace.exchange/how-it-works.html">
   <link rel="stylesheet" href="/style.css">
+  <style>
+    :root {
+      --hiw-bg: #0f172a;
+      --hiw-card: #1e293b;
+      --hiw-border: #334155;
+      --hiw-text: #e2e8f0;
+      --hiw-muted: #94a3b8;
+      --hiw-green: #22c55e;
+      --hiw-green-hover: #4ade80;
+      --hiw-accent: #38bdf8;
+    }
+
+    .hiw-page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .hiw-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 2.25rem 1.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .hiw-badge {
+      display: inline-block;
+      background: #1e3a8a;
+      color: #93c5fd;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .hiw-hero h1 {
+      font-size: 2.35rem;
+      font-weight: 700;
+      margin: 0.8rem 0 0.75rem;
+      line-height: 1.2;
+      color: #f8fafc;
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hiw-hero p {
+      color: var(--hiw-muted);
+      font-size: 1.08rem;
+      line-height: 1.65;
+      margin: 0;
+      max-width: 42rem;
+    }
+
+    .hiw-steps {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+      counter-reset: hiw-step;
+    }
+
+    .hiw-step {
+      counter-increment: hiw-step;
+      background: var(--hiw-card);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 1.6rem 1.4rem 1.45rem;
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+      position: relative;
+    }
+
+    .hiw-step-num {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: #0f172a;
+      background: linear-gradient(145deg, #38bdf8, #22c55e);
+      margin-bottom: 1rem;
+    }
+
+    .hiw-step-num::before {
+      content: counter(hiw-step);
+    }
+
+    .hiw-step h2 {
+      font-size: 1.2rem;
+      color: #f8fafc;
+      margin: 0 0 0.65rem;
+      line-height: 1.35;
+    }
+
+    .hiw-step p {
+      color: #cbd5e1;
+      margin: 0 0 1.15rem;
+      flex: 1;
+    }
+
+    .hiw-step-link {
+      color: #7dd3fc;
+      text-decoration: none;
+      font-weight: 650;
+      font-size: 0.95rem;
+    }
+
+    .hiw-step-link:hover {
+      color: #e0f2fe;
+      text-decoration: underline;
+    }
+
+    .hiw-step.is-cta {
+      border-color: rgba(34, 197, 94, 0.45);
+      box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.12);
+    }
+
+    .hiw-code {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 0.12rem 0.5rem;
+      color: #4ade80;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      font-size: 0.92em;
+    }
+
+    .hiw-cta-card {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 3rem 2rem;
+      text-align: center;
+      margin-top: 2.25rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hiw-cta-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(34, 197, 94, 0.12), transparent 60%);
+      pointer-events: none;
+    }
+
+    .hiw-cta-card h2 {
+      font-size: 1.85rem;
+      margin: 0 0 0.75rem;
+      color: #f8fafc;
+      position: relative;
+    }
+
+    .hiw-cta-card > p {
+      color: var(--hiw-muted);
+      font-size: 1.08rem;
+      max-width: 36rem;
+      margin: 0 auto 1.75rem;
+      position: relative;
+    }
+
+    .hiw-cta-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: var(--hiw-green);
+      color: #0f172a;
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: 1.1rem 2.2rem;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.4), 0 0 40px rgba(34, 197, 94, 0.15);
+      position: relative;
+    }
+
+    .hiw-cta-button:hover {
+      background: var(--hiw-green-hover);
+      color: #0f172a;
+      transform: translateY(-2px);
+      box-shadow: 0 0 30px rgba(34, 197, 94, 0.6), 0 0 60px rgba(34, 197, 94, 0.25);
+    }
+
+    .hiw-cta-button:focus-visible {
+      outline: 2px solid #4ade80;
+      outline-offset: 3px;
+    }
+
+    .hiw-note {
+      margin: 1.35rem auto 0;
+      max-width: 40rem;
+      font-size: 0.85rem;
+      color: var(--hiw-muted);
+      position: relative;
+    }
+
+    @media (max-width: 760px) {
+      .hiw-hero h1 { font-size: 1.85rem; }
+      .hiw-steps { grid-template-columns: 1fr; }
+      .hiw-cta-card { padding: 2rem 1.25rem; }
+      .hiw-cta-button { font-size: 1rem; padding: 1rem 1.4rem; width: 100%; }
+    }
+  </style>
+</head>
 <body>
   <div id="header"></div>
   <script src="/header.js"></script>
-  
 
-  <div class="container">
-    <h1>How CryptoPlace Works</h1>
-    <p>Trading on CryptoPlace is designed to be simple and straightforward.</p>
+  <main class="hiw-page">
+    <header class="hiw-hero">
+      <span class="hiw-badge">GHID PENTRU ÎNCEPĂTORI</span>
+      <h1>Cum funcționează CryptoPlace</h1>
+      <p>Un traseu clar, în 4 pași: analizezi piața, simulezi un plan de investiție, compari taxele, apoi deschizi un cont la partenerul nostru. CryptoPlace rămâne un instrument de analiză — nu păstrăm fondurile tale.</p>
+    </header>
 
-    <h2>1. Create an Account</h2>
-    <p>Sign up with your email and complete the verification process.</p>
+    <ol class="hiw-steps">
+      <li class="hiw-step">
+        <span class="hiw-step-num" aria-hidden="true"></span>
+        <h2>Analizează piața live și semnalele tehnice pe CryptoPlace</h2>
+        <p>Urmărește prețurile în timp real, graficul pieței, Fear &amp; Greed Index și evoluția principalelor monede. Începe cu o privire de ansamblu, apoi deschide detaliile unei monede când vrei să aprofundezi.</p>
+        <a class="hiw-step-link" href="/#market-table">Vezi piața live →</a>
+      </li>
+      <li class="hiw-step">
+        <span class="hiw-step-num" aria-hidden="true"></span>
+        <h2>Simulează investiția lunară cu Calculatorul DCA</h2>
+        <p>Înainte să muți bani, testează un scenariu de investiție recurentă (Dollar-Cost Averaging). Introdu suma lunară, activul și perioada ca să vezi cum ar putea arăta un plan disciplinat.</p>
+        <a class="hiw-step-link" href="/#dca-calculator">Deschide Calculatorul DCA →</a>
+      </li>
+      <li class="hiw-step">
+        <span class="hiw-step-num" aria-hidden="true"></span>
+        <h2>Compară taxele și alege platforma potrivită</h2>
+        <p>Comisioanele pot reduce serios randamentul în timp. Compară taxele între platforme și calculează cât poți economisi, ca să alegi în cunoștință de cauză.</p>
+        <a class="hiw-step-link" href="/fees.html">Compară taxele →</a>
+      </li>
+      <li class="hiw-step is-cta">
+        <span class="hiw-step-num" aria-hidden="true"></span>
+        <h2>Deschide cont pe partenerul nostru Bybit cu codul CRYPTOPLACE</h2>
+        <p>Creează un cont pe Bybit cu codul <code class="hiw-code">CRYPTOPLACE</code> pentru a revendica un bonus de până la $5,130. Fondurile tale rămân la tine și pe platforma pe care o alegi, nu la CryptoPlace.</p>
+        <a class="hiw-step-link" data-affiliate-cta href="#" target="_blank" rel="noopener sponsored">Revendică bonusul pe Bybit →</a>
+      </li>
+    </ol>
 
-    <h2>2. Deposit Funds</h2>
-    <p>Add cryptocurrency or fiat (when available) to your wallet on the platform.</p>
-
-    <h2>3. Place a Trade</h2>
-    <p>Choose the pair you want, set your amount, and confirm the order.</p>
-
-    <h2>4. Withdraw</h2>
-    <p>Move your funds out at any time to your personal wallet.</p>
-
-    <p style="margin-top:2rem;"><strong>Note:</strong> The platform is currently in development. Full trading will be available at launch.</p>
-  </div>
+    <section class="hiw-cta-card" aria-labelledby="hiw-cta-title">
+      <h2 id="hiw-cta-title">Gata să treci de la analiză la acțiune?</h2>
+      <p>Deschide un cont pe Bybit prin linkul nostru de parteneriat, folosește codul <code class="hiw-code">CRYPTOPLACE</code> și revendică un bonus de până la $5,130.</p>
+      <a class="hiw-cta-button" data-affiliate-cta href="#" target="_blank" rel="noopener sponsored">Deschide cont pe Bybit și revendică până la $5,130 bonus →</a>
+      <p class="hiw-note">CryptoPlace Exchange poate primi un comision dacă deschizi un cont prin linkul nostru de parteneriat. Tranzacționarea implică riscuri. Bonusurile și termenii sunt stabiliți de Bybit și se pot modifica.</p>
+    </section>
+  </main>
 
   <footer>
     <a href="/privacy.html">Privacy</a>
@@ -36,5 +283,19 @@
     <a href="/contact.html">Contact</a>
     <p>© 2026 CryptoPlace Exchange</p>
   </footer>
+
+  <script src="/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var href = (typeof SITE_CONFIG !== "undefined" && SITE_CONFIG && SITE_CONFIG.affiliateLink)
+        ? SITE_CONFIG.affiliateLink
+        : "https://" + "partner." + "bybit.com" + "/b/CRYPTOPLACE";
+      document.querySelectorAll("[data-affiliate-cta]").forEach(function (el) {
+        el.href = href;
+        el.target = "_blank";
+        el.rel = "noopener sponsored";
+      });
+    });
+  </script>
 </body>
 </html>
