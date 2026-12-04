@@ -29,6 +29,7 @@ const SITE_CONFIG = {
 
 let allCoinsCache = [];
 let fiatRates = { USD: 1, EUR: 0.92, RON: 4.58 };
+let lastGlobalStats = null;
 let watchlist = JSON.parse(localStorage.getItem("cp_watchlist") || "[]");
 
 function setChangeBadge(el, change) {
@@ -242,11 +243,13 @@ function fillMiniList(elId, list) {
 
 function applyGlobalStats(g) {
   if (!g) return;
+  lastGlobalStats = g;
   if (document.getElementById("mcap")) document.getElementById("mcap").textContent = formatMoney(g.market_cap_usd);
   if (document.getElementById("vol")) document.getElementById("vol").textContent = formatMoney(g.volume_24h_usd);
   if (document.getElementById("dom")) document.getElementById("dom").textContent = g.bitcoin_dominance_percentage + "%";
   if (document.getElementById("global-cap")) document.getElementById("global-cap").textContent = formatMoney(g.market_cap_usd);
   setChangeBadge(document.getElementById("global-change"), g.market_cap_change_24h);
+  renderMarketPulse();
 }
 function applyCoinsToPage() {
   const ids = { btc: "btc-bitcoin", eth: "eth-ethereum", sol: "sol-solana" };
@@ -262,6 +265,7 @@ function applyCoinsToPage() {
   fillMiniList("losers", sorted.slice(-3).reverse());
   setupConverter(allCoinsCache);
   renderMarketTable();
+  renderMarketPulse();
 }
 
 async function loadAllCryptoData() {
@@ -402,8 +406,82 @@ function renderPromoBanner() {
   slot.appendChild(grid);
 }
 
+
+// --- Derivatives & Market Pulse (spot-based proxies, NOT exchange derivatives data) ---
+// Est. Open Interest = OI_VOLUME_MULTIPLE x global 24h spot volume (rough heuristic).
+const OI_VOLUME_MULTIPLE = 0.5;
+// Long/short mapping: 50% at 0% avg change, +/-LS_SCALE_PCT_PER_1PCT points per 1% avg change, clamped 5–95%.
+const LS_SCALE_PCT_PER_1PCT = 5;
+
+function computeMarketPulse(coins, globalStats) {
+  const changes = (coins || [])
+    .map(function(c) { const v = c && c.quotes && c.quotes.USD ? c.quotes.USD.percent_change_24h : null; return (v === null || v === undefined || v === "") ? NaN : Number(v); })
+    .filter(function(v) { return isFinite(v); });
+  const result = { count: changes.length, avgChange: null, longPct: null, shortPct: null, volatility: null, volatilityLabel: null, estOpenInterest: null, globalVolume: null };
+  if (changes.length) {
+    const avg = changes.reduce(function(s, v) { return s + v; }, 0) / changes.length;
+    const variance = changes.reduce(function(s, v) { return s + (v - avg) * (v - avg); }, 0) / changes.length;
+    const longPct = Math.min(95, Math.max(5, 50 + avg * LS_SCALE_PCT_PER_1PCT));
+    result.avgChange = avg;
+    result.longPct = Math.round(longPct * 10) / 10;
+    result.shortPct = Math.round((100 - result.longPct) * 10) / 10;
+    result.volatility = Math.sqrt(variance);
+    result.volatilityLabel = result.volatility < 2 ? "Low" : (result.volatility < 5 ? "Moderate" : "High");
+  }
+  let vol = globalStats ? Number(globalStats.volume_24h_usd) : NaN;
+  if (!isFinite(vol) || vol <= 0) {
+    // Fallback: sum of per-coin 24h volume from the ticker list.
+    vol = (coins || []).reduce(function(s, c) {
+      const v = c && c.quotes && c.quotes.USD ? Number(c.quotes.USD.volume_24h) : 0;
+      return s + (isFinite(v) ? v : 0);
+    }, 0);
+  }
+  if (isFinite(vol) && vol > 0) {
+    result.globalVolume = vol;
+    result.estOpenInterest = vol * OI_VOLUME_MULTIPLE;
+  }
+  return result;
+}
+
+function renderMarketPulse() {
+  const longBar = document.getElementById("pulse-long-bar");
+  if (!longBar) return;
+  const shortBar = document.getElementById("pulse-short-bar");
+  const set = function(id, text) { const el = document.getElementById(id); if (el) el.textContent = text; };
+  const p = computeMarketPulse(allCoinsCache, lastGlobalStats);
+  const track = document.getElementById("pulse-ls-track");
+  if (p.longPct === null) {
+    longBar.style.width = "50%";
+    if (shortBar) shortBar.style.width = "50%";
+    set("pulse-long-pct", "—");
+    set("pulse-short-pct", "—");
+    set("pulse-avg-change", "—");
+    set("pulse-volatility", allCoinsCache.length ? "Unavailable" : "Loading...");
+    if (track) track.setAttribute("aria-label", "Estimated long vs short ratio: data unavailable");
+  } else {
+    longBar.style.width = p.longPct + "%";
+    if (shortBar) shortBar.style.width = p.shortPct + "%";
+    set("pulse-long-pct", p.longPct.toFixed(1) + "%");
+    set("pulse-short-pct", p.shortPct.toFixed(1) + "%");
+    setChangeBadge(document.getElementById("pulse-avg-change"), p.avgChange);
+    set("pulse-volatility", p.volatility.toFixed(2) + "% · " + p.volatilityLabel);
+    if (track) track.setAttribute("aria-label", "Estimated longs " + p.longPct.toFixed(1) + "%, shorts " + p.shortPct.toFixed(1) + "%");
+  }
+  set("pulse-oi", p.estOpenInterest ? formatMoney(p.estOpenInterest) : (allCoinsCache.length ? "Unavailable" : "Loading..."));
+}
+
+function wireAffiliateCtas() {
+  document.querySelectorAll("[data-affiliate-cta]").forEach(function(el) {
+    el.href = SITE_CONFIG.affiliateLink;
+    el.target = "_blank";
+    el.rel = "noopener sponsored";
+  });
+}
+
 document.addEventListener("DOMContentLoaded", function() {
   renderPromoBanner();
+  wireAffiliateCtas();
+  renderMarketPulse();
   loadFiatRates();
   loadFearAndGreed();
   loadAllCryptoData();
