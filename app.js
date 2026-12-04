@@ -10,7 +10,7 @@ const SITE_CONFIG = {
       title: "🎄 Bybit Advent Calendar: €20,000 in EURC",
       subtitle: "Join via CryptoPlace and unlock daily holiday rewards before Dec 31.",
       buttonText: "Claim €20,000 →",
-      link: "https://" + "bybit.com" + "/b/aff_65689_169435",
+      link: "https://" + "bybit.com" + "/b/CRYPTOPLACE",
       bg: "linear-gradient(135deg, #1e3a8a 0%, #312e81 100%)",
       border: "#4f46e5"
     },
