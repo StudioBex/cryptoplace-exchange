@@ -112,6 +112,90 @@
     </div>
     <div id="tv-chart-box"></div>
   </section>
+
+  <section id="market-pulse" style="margin: 2.5rem 0;" aria-labelledby="pulse-title">
+    <h2 id="pulse-title" style="margin:0 0 1rem 0;">Derivatives &amp; Market Pulse</h2>
+    <div class="pulse-grid">
+      <div class="card" style="padding:1.4rem;">
+        <h3 style="margin:0 0 0.3rem 0;">Long vs. Short Ratio</h3>
+        <p style="color:#94a3b8; font-size:0.85rem; margin:0;">Est. from average 24h price change across the top 100 coins.</p>
+        <div class="pulse-track" role="img" id="pulse-ls-track" aria-label="Estimated long vs short ratio: loading">
+          <i id="pulse-long-bar" style="background:#22c55e;"></i>
+          <i id="pulse-short-bar" style="background:#ef4444;"></i>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-weight:700;">
+          <span style="color:#22c55e;">Longs <span id="pulse-long-pct">—</span></span>
+          <span style="color:#ef4444;">Shorts <span id="pulse-short-pct">—</span></span>
+        </div>
+        <div style="color:#94a3b8; font-size:0.8rem; margin-top:0.4rem;">Avg 24h change: <strong id="pulse-avg-change" style="color:#fff;">—</strong></div>
+      </div>
+      <div class="card" style="padding:1.4rem;">
+        <h3 style="margin:0 0 0.8rem 0;">24h Market Volatility</h3>
+        <div id="pulse-volatility" style="font-size:1.6rem; font-weight:700; color:#38bdf8;">Loading...</div>
+        <div id="pulse-volatility-label" style="color:#94a3b8; font-size:0.85rem; margin-bottom:1rem;">Std. dev. of 24h changes</div>
+        <h3 style="margin:0 0 0.4rem 0;">Est. Open Interest</h3>
+        <div id="pulse-oi" style="font-size:1.6rem; font-weight:700; color:#f8fafc;">Loading...</div>
+        <div style="color:#94a3b8; font-size:0.85rem;">Est. at 0.5× global 24h volume</div>
+      </div>
+      <div class="card" style="padding:1.4rem; display:flex; flex-direction:column;">
+        <h3 style="margin:0 0 0.4rem 0;">Trade the Move</h3>
+        <p style="color:#cbd5e1; margin:0; flex:1;">Act on market momentum with low-fee futures on Bybit, our recommended partner. Sign up with code CRYPTOPLACE.</p>
+        <a href="#" class="pulse-cta" data-affiliate-cta target="_blank" rel="noopener sponsored">Trade Futures with up to $5,130 Bonus →</a>
+        <p style="color:#94a3b8; font-size:0.75rem; margin:0.6rem 0 0;">Trading involves risk. Bonus amounts and terms are set by Bybit and may change.</p>
+      </div>
+    </div>
+    <p style="color:#64748b; font-size:0.8rem; margin:0.8rem 0 0;">Estimates derived from spot price momentum and volume; not exchange derivatives data.</p>
+  </section>
+
+  <section id="heatmap-signals" style="margin: 2.5rem 0;" aria-labelledby="signals-title">
+    <h2 id="signals-title" style="margin:0 0 1rem 0;">Market Heatmap &amp; Technical Signals</h2>
+    <div class="signal-grid">
+      <div class="card" style="padding:1rem;">
+        <h3 style="margin:0 0 0.6rem 0;">Crypto Coins Heatmap</h3>
+        <div class="tradingview-widget-container tv-slot">
+          <div class="tradingview-widget-container__widget" style="height:100%;"></div>
+          <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-crypto-coins-heatmap.js" async>
+          {
+            "dataSource": "Crypto",
+            "blockSize": "market_cap_calc",
+            "blockColor": "change",
+            "locale": "en",
+            "symbolUrl": "",
+            "colorTheme": "dark",
+            "hasTopBar": false,
+            "isDataSetEnabled": false,
+            "isZoomEnabled": true,
+            "hasSymbolTooltip": true,
+            "isMonoSize": false,
+            "width": "100%",
+            "height": 420
+          }
+          </script>
+        </div>
+      </div>
+      <div class="card" style="padding:1rem; display:flex; flex-direction:column;">
+        <h3 style="margin:0 0 0.6rem 0;">BTC Technical Analysis</h3>
+        <div class="tradingview-widget-container tv-slot">
+          <div class="tradingview-widget-container__widget" style="height:100%;"></div>
+          <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>
+          {
+            "interval": "1h",
+            "width": "100%",
+            "isTransparent": true,
+            "height": 420,
+            "symbol": "BINANCE:BTCUSDT",
+            "showIntervalTabs": true,
+            "displayMode": "single",
+            "locale": "en",
+            "colorTheme": "dark"
+          }
+          </script>
+        </div>
+        <a href="#" class="pulse-cta" data-affiliate-cta target="_blank" rel="noopener sponsored">Execute Signal on Bybit ↗</a>
+        <p style="color:#94a3b8; font-size:0.75rem; margin:0.6rem 0 0;">Signals are informational, not financial advice. Trading involves risk.</p>
+      </div>
+    </div>
+  </section>
     
   <div style="width:100%; margin:2rem 0; display:flex; gap:2rem; flex-wrap:wrap;">
     <div style="flex:1; min-width:280px; background:#1e293b; padding:1rem; border-radius:8px;">
