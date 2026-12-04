@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-
-Sitemap: https://cryptoplace.exchange/sitemap.xml
+Sitemap: https://cryptoplace.exchange
