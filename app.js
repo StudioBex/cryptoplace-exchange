@@ -1,6 +1,6 @@
 const SITE_CONFIG = {
   brandName: "CryptoPlace Exchange",
-  affiliateLink: "https://" + "bybit.com" + "/b/CRYPTOPLACE",
+  affiliateLink: "https://" + "partner." + "bybit.com" + "/b/CRYPTOPLACE",
   affiliateButtonText: "Buy",
   refreshIntervalMs: 60000,
   promoBanners: [
@@ -10,7 +10,7 @@ const SITE_CONFIG = {
       title: "🎄 Bybit Advent Calendar: €20,000 in EURC",
       subtitle: "Join via CryptoPlace and unlock daily holiday rewards before Dec 31.",
       buttonText: "Claim €20,000 →",
-      link: "https://" + "bybit.com" + "/b/CRYPTOPLACE",
+      link: "https://" + "partner." + "bybit.com" + "/b/aff_65689_169435",
       bg: "linear-gradient(135deg, #1e3a8a 0%, #312e81 100%)",
       border: "#4f46e5"
     },
@@ -20,7 +20,7 @@ const SITE_CONFIG = {
       title: "$100 Welcome + $5,030 TradFi Rewards",
       subtitle: "Sign up with code CRYPTOPLACE to unlock exclusive trading & deposit bonuses.",
       buttonText: "Claim $5,130 Bonus →",
-      link: "https://" + "bybit.com" + "/b/CRYPTOPLACE",
+      link: "https://" + "partner." + "bybit.com" + "/b/CRYPTOPLACE",
       bg: "linear-gradient(135deg, #064e3b 0%, #1e293b 100%)",
       border: "#10b981"
     }
