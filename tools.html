@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crypto Tools – Market Cap Comparator, ROI & Liquidation Calculators | CryptoPlace Exchange</title>
+  <meta name="description" content="Free live crypto tools: compare a coin's price at Bitcoin or Ethereum's market cap, run a What If ROI calculator, and estimate futures liquidation prices with leverage.">
+  <link rel="canonical" href="https://cryptoplace.exchange/tools.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="CryptoPlace Exchange">
+  <meta property="og:title" content="Crypto Tools – Market Cap Comparator, ROI & Liquidation Calculators">
+  <meta property="og:description" content="Compare coins by market cap, calculate What If returns, and estimate futures liquidation prices, all fed by live market data.">
+  <meta property="og:url" content="https://cryptoplace.exchange/tools.html">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .tools-page { max-width: 1100px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .tools-hero { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border: 1px solid #334155; border-radius: 16px; padding: 2.25rem 1.75rem; margin-bottom: 2rem; }
+    .tools-badge { display: inline-block; background: #1e3a8a; color: #93c5fd; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em; }
+    .tools-hero h1 { font-size: 2.35rem; font-weight: 700; margin: 0.8rem 0 0.75rem; line-height: 1.2; background: linear-gradient(90deg, #38bdf8, #22c55e); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .tools-hero p { color: #94a3b8; font-size: 1.08rem; line-height: 1.65; margin: 0; max-width: 44rem; }
+    .tools-status { color: #94a3b8; font-size: 0.85rem; margin: 0.9rem 0 0 !important; }
+    .tool-card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 1.6rem; margin-bottom: 1.5rem; }
+    .tool-card h2 { margin: 0 0 0.35rem; font-size: 1.4rem; color: #f8fafc; }
+    .tool-desc { color: #94a3b8; font-size: 0.95rem; margin: 0 0 1.25rem; }
+    .tool-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+    .tool-field { margin-bottom: 0.9rem; }
+    .tool-field label { display: block; color: #cbd5e1; font-size: 0.85rem; font-weight: 500; margin-bottom: 4px; }
+    .tool-field input, .tool-field select { width: 100%; padding: 0.7rem 0.85rem; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 1rem; }
+    .tool-field input:focus, .tool-field select:focus { outline: none; border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15); }
+    .tool-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+    .tool-results { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 1.2rem; display: flex; flex-direction: column; }
+    .tool-headline { color: #94a3b8; font-size: 0.85rem; margin: 0 0 0.3rem; }
+    .tool-big { font-size: 1.9rem; font-weight: 700; color: #38bdf8; line-height: 1.2; margin-bottom: 0.9rem; }
+    .tool-stat { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; border-top: 1px solid #334155; font-size: 0.95rem; }
+    .tool-stat span:first-child { color: #94a3b8; }
+    .tool-stat strong { color: #f8fafc; text-align: right; }
+    .tool-error { color: #f87171; font-size: 0.85rem; min-height: 1.2rem; margin: 0 0 0.5rem; }
+    .tool-note { color: #94a3b8; font-size: 0.8rem; margin: 0.8rem 0 0; }
+    .tool-results .pulse-cta { margin-top: auto; }
+    .tool-results .tool-stats { margin-bottom: 1rem; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .seg button { padding: 0.7rem; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #cbd5e1; font-weight: 700; font-size: 1rem; cursor: pointer; }
+    .seg button[aria-pressed="true"]#lv-long { background: #166534; border-color: #22c55e; color: #fff; }
+    .seg button[aria-pressed="true"]#lv-short { background: #991b1b; border-color: #ef4444; color: #fff; }
+    .seg button:focus-visible, .pulse-cta:focus-visible { outline: 2px solid #4ade80; outline-offset: 2px; }
+    .tool-field input[type="range"] { padding: 0; accent-color: #22c55e; }
+    .tools-disclaimer { color: #94a3b8; font-size: 0.85rem; text-align: center; margin-top: 1rem; }
+    @media (max-width: 760px) {
+      .tools-hero h1 { font-size: 1.85rem; }
+      .tool-body { grid-template-columns: 1fr; }
+      .tool-card { padding: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="header"></div>
+  <script src="/header.js"></script>
+
+  <main class="tools-page">
+    <header class="tools-hero">
+      <span class="tools-badge">LIVE CRYPTO TOOLS</span>
+      <h1>Crypto Tools</h1>
+      <p>Compare coins by market cap, test What If scenarios, and estimate futures liquidation prices. Everything runs in your browser on live market data.</p>
+      <p class="tools-status" id="tools-status" role="status" aria-live="polite">Loading live market data...</p>
+    </header>
+
+    <section class="tool-card" aria-labelledby="mc-title">
+      <h2 id="mc-title">“Market Cap Of” Price Comparator</h2>
+      <p class="tool-desc">See what a coin's price would be if it had the market cap of Bitcoin, Ethereum, or any other coin.</p>
+      <div class="tool-body">
+        <div>
+          <div class="tool-field"><label for="mc-search">Search coin</label><input type="search" id="mc-search" placeholder="e.g. SOL, Cardano" autocomplete="off"></div>
+          <div class="tool-field"><label for="mc-coin">Coin</label><select id="mc-coin"><option>Loading...</option></select></div>
+          <div class="tool-field"><label for="mc-target">If it had the market cap of</label><select id="mc-target"><option value="btc-bitcoin">Bitcoin (BTC)</option><option value="eth-ethereum">Ethereum (ETH)</option></select></div>
+          <p class="tool-note">Simple model: assumes the coin's current circulating supply stays the same.</p>
+        </div>
+        <div class="tool-results" aria-live="polite">
+          <p class="tool-headline" id="mc-headline">Price at target market cap</p>
+          <div class="tool-big" id="mc-new-price">—</div>
+          <p class="tool-error" id="mc-error" role="alert"></p>
+          <div class="tool-stats">
+            <div class="tool-stat"><span>Current price</span><strong id="mc-price">—</strong></div>
+            <div class="tool-stat"><span>Multiple</span><strong id="mc-multiple">—</strong></div>
+            <div class="tool-stat"><span>Change</span><strong id="mc-change">—</strong></div>
+            <div class="tool-stat"><span>Market caps</span><strong id="mc-target-cap">—</strong></div>
+          </div>
+          <a href="#" id="mc-cta" class="pulse-cta" data-affiliate-cta target="_blank" rel="noopener sponsored">Buy Crypto on Bybit →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="tool-card" aria-labelledby="wi-title">
+      <h2 id="wi-title">Crypto “What If” ROI Calculator</h2>
+      <p class="tool-desc">Find out what an investment would be worth, and your profit or loss, at any buy and sell price.</p>
+      <div class="tool-body">
+        <div>
+          <div class="tool-field"><label for="wi-search">Search coin</label><input type="search" id="wi-search" placeholder="e.g. BTC, Ethereum" autocomplete="off"></div>
+          <div class="tool-field"><label for="wi-coin">Coin</label><select id="wi-coin"><option>Loading...</option></select></div>
+          <div class="tool-field"><label for="wi-amount">Amount invested (USD)</label><input type="number" id="wi-amount" value="1000" min="0" step="any" inputmode="decimal"></div>
+          <div class="tool-row">
+            <div class="tool-field"><label for="wi-buy">Buy price (USD)</label><input type="number" id="wi-buy" min="0" step="any" inputmode="decimal" placeholder="Current price"></div>
+            <div class="tool-field"><label for="wi-sell">Sell / target price (USD)</label><input type="number" id="wi-sell" min="0" step="any" inputmode="decimal" placeholder="Current price"></div>
+          </div>
+          <p class="tool-note">Prices default to the current market price. Edit either to test a scenario.</p>
+        </div>
+        <div class="tool-results" aria-live="polite">
+          <p class="tool-headline">Value at sell price</p>
+          <div class="tool-big" id="wi-value">—</div>
+          <p class="tool-error" id="wi-error" role="alert"></p>
+          <div class="tool-stats">
+            <div class="tool-stat"><span>Coins bought</span><strong id="wi-coins">—</strong></div>
+            <div class="tool-stat"><span>Profit / Loss (USD)</span><strong id="wi-pnl">—</strong></div>
+            <div class="tool-stat"><span>Profit / Loss (%)</span><strong id="wi-pct">—</strong></div>
+          </div>
+          <a href="#" class="pulse-cta" data-affiliate-cta target="_blank" rel="noopener sponsored">Start Trading on Bybit →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="tool-card" aria-labelledby="lv-title">
+      <h2 id="lv-title">Futures Leverage &amp; Liquidation Calculator</h2>
+      <p class="tool-desc">Estimate your position size and liquidation price for a leveraged long or short (isolated margin).</p>
+      <div class="tool-body">
+        <div>
+          <div class="tool-field"><label for="lv-search">Search coin</label><input type="search" id="lv-search" placeholder="e.g. BTC, Solana" autocomplete="off"></div>
+          <div class="tool-field"><label for="lv-coin">Coin (prefills entry price)</label><select id="lv-coin"><option>Loading...</option></select></div>
+          <div class="tool-field"><span class="tool-headline" id="lv-side-label">Direction</span>
+            <div class="seg" role="group" aria-labelledby="lv-side-label">
+              <button type="button" id="lv-long" aria-pressed="true">Long</button>
+              <button type="button" id="lv-short" aria-pressed="false">Short</button>
+            </div>
+          </div>
+          <div class="tool-field"><label for="lv-entry">Entry price (USD)</label><input type="number" id="lv-entry" min="0" step="any" inputmode="decimal" placeholder="Current price"></div>
+          <div class="tool-field"><label for="lv-lev">Leverage (1x–125x)</label>
+            <input type="number" id="lv-lev" value="10" min="1" max="125" step="1" inputmode="numeric">
+            <input type="range" id="lv-lev-range" value="10" min="1" max="125" step="1" aria-label="Leverage slider" style="margin-top:0.5rem;">
+          </div>
+          <div class="tool-row">
+            <div class="tool-field"><label for="lv-margin">Margin (USD)</label><input type="number" id="lv-margin" value="100" min="0" step="any" inputmode="decimal"></div>
+            <div class="tool-field"><label for="lv-mmr">Maintenance margin (%)</label><input type="number" id="lv-mmr" value="0.5" min="0" max="10" step="0.05" inputmode="decimal"></div>
+          </div>
+        </div>
+        <div class="tool-results" aria-live="polite">
+          <p class="tool-headline">Estimated liquidation price</p>
+          <div class="tool-big" id="lv-liq">—</div>
+          <p class="tool-error" id="lv-error" role="alert"></p>
+          <div class="tool-stats">
+            <div class="tool-stat"><span>Position size</span><strong id="lv-size">—</strong></div>
+            <div class="tool-stat"><span>Quantity</span><strong id="lv-qty">—</strong></div>
+            <div class="tool-stat"><span>Distance to liquidation</span><strong id="lv-dist">—</strong></div>
+          </div>
+          <p class="tool-note" style="margin:0 0 1rem;">Estimate only. Actual exchange liquidation prices differ (fees, funding, tiered margin and the exchange's own formula).</p>
+          <a href="#" class="pulse-cta" data-affiliate-cta target="_blank" rel="noopener sponsored">Open Position on Bybit →</a>
+        </div>
+      </div>
+    </section>
+
+    <p class="tools-disclaimer">Calculators provide estimates for educational purposes only and are not financial advice. Trading involves risk. Bonus amounts and terms are set by Bybit and may change.</p>
+  </main>
+
+  <footer>
+    <a href="/privacy.html">Privacy</a>
+    <a href="/terms.html">Terms</a>
+    <a href="/contact.html">Contact</a>
+    <p>© 2026 CryptoPlace Exchange</p>
+  </footer>
+
+  <script src="/app.js"></script>
+  <script src="/tools.js"></script>
+</body>
+</html>

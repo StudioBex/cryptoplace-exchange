@@ -1,6 +1,9 @@
+// Single source of truth for the Bybit partner link (use SITE_CONFIG.affiliateLink everywhere else).
+const AFFILIATE_LINK = "https://" + "partner." + "bybit.com" + "/b/CRYPTOPLACE";
+
 const SITE_CONFIG = {
   brandName: "CryptoPlace Exchange",
-  affiliateLink: "https://" + "partner." + "bybit.com" + "/b/CRYPTOPLACE",
+  affiliateLink: AFFILIATE_LINK,
   affiliateButtonText: "Buy",
   refreshIntervalMs: 60000,
   promoBanners: [
@@ -20,7 +23,7 @@ const SITE_CONFIG = {
       title: "$100 Welcome + $5,030 TradFi Rewards",
       subtitle: "Sign up with code CRYPTOPLACE to unlock exclusive trading & deposit bonuses.",
       buttonText: "Claim $5,130 Bonus →",
-      link: "https://" + "partner." + "bybit.com" + "/b/CRYPTOPLACE",
+      link: AFFILIATE_LINK,
       bg: "linear-gradient(135deg, #064e3b 0%, #1e293b 100%)",
       border: "#10b981"
     }
@@ -266,6 +269,8 @@ function applyCoinsToPage() {
   setupConverter(allCoinsCache);
   renderMarketTable();
   renderMarketPulse();
+  // Lets other pages (e.g. tools.html) react to fresh data in allCoinsCache.
+  document.dispatchEvent(new CustomEvent("cp:coins-updated", { detail: { count: allCoinsCache.length } }));
 }
 
 async function loadAllCryptoData() {

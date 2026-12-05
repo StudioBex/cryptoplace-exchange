@@ -273,7 +273,7 @@
       <h2 id="hiw-cta-title">Ready to go from analysis to action?</h2>
       <p>Join Bybit through our partner link, use code <code class="hiw-code">CRYPTOPLACE</code>, and claim a welcome bonus of up to $5,130.</p>
       <a class="hiw-cta-button" data-affiliate-cta href="#" target="_blank" rel="noopener sponsored">Claim up to $5,130 Bonus on Bybit →</a>
-      <p class="hiw-note">CryptoPlace Exchange may receive a commission if you open an account through our partner link. Trading involves risk. Bonus amounts and terms are set by Bybit and may change.</p>
+      <p class="hiw-note">Trading involves risk. Bonus amounts and terms are set by Bybit and may change.</p>
     </section>
   </main>
 
@@ -287,9 +287,8 @@
   <script src="/app.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
-      var href = (typeof SITE_CONFIG !== "undefined" && SITE_CONFIG && SITE_CONFIG.affiliateLink)
-        ? SITE_CONFIG.affiliateLink
-        : "https://" + "partner." + "bybit.com" + "/b/CRYPTOPLACE";
+      if (typeof SITE_CONFIG === "undefined" || !SITE_CONFIG.affiliateLink) return;
+      var href = SITE_CONFIG.affiliateLink;
       document.querySelectorAll("[data-affiliate-cta]").forEach(function (el) {
         el.href = href;
         el.target = "_blank";
