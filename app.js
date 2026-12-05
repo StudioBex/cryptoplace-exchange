@@ -13,7 +13,7 @@ const SITE_CONFIG = {
       title: "🎄 Bybit Advent Calendar: €20,000 in EURC",
       subtitle: "Join via CryptoPlace and unlock daily holiday rewards before Dec 31.",
       buttonText: "Claim €20,000 →",
-      link: "https://" + "partner." + "bybit.com" + "/b/aff_65689_169435",
+      link: AFFILIATE_LINK,
       bg: "linear-gradient(135deg, #1e3a8a 0%, #312e81 100%)",
       border: "#4f46e5"
     },
@@ -380,7 +380,7 @@ function renderPromoBanner() {
   if (activeList.length === 0) return;
   slot.textContent = "";
   const grid = document.createElement("div");
-  grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1rem;margin:1.5rem 0";
+  grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1rem;margin:1.5rem 0 0.5rem";
   activeList.forEach(function(p) {
     const box = document.createElement("div");
     box.style.cssText = "background:" + p.bg + ";border:1px solid " + p.border + ";border-radius:10px;padding:1.1rem 1.3rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.8rem";
@@ -409,6 +409,10 @@ function renderPromoBanner() {
     grid.appendChild(box);
   });
   slot.appendChild(grid);
+  const note = document.createElement("p");
+  note.textContent = "Bonus & event eligibility varies by region (excluded in EEA under MiCA).";
+  note.style.cssText = "color:#94a3b8;font-size:0.75rem;margin:0 0 1.5rem;";
+  slot.appendChild(note);
 }
 
 
