@@ -5,6 +5,7 @@
   var NAV = [
     { href: "/", label: "Markets", match: function (path) { return path === "/" || /(^|\/)index\.html$/.test(path); } },
     { href: "/supported-coins.html", label: "Top 100 Coins", match: function (path) { return path.indexOf("supported-coins") !== -1; } },
+    { href: "/tools.html", label: "Tools", match: function (path) { return path.indexOf("tools.html") !== -1; } },
     { href: "/fees.html", label: "Fees", match: function (path) { return path.indexOf("fees.html") !== -1; } },
     { href: "/security.html", label: "Security", match: function (path) { return path.indexOf("security.html") !== -1; } },
     { href: "/how-it-works.html", label: "How It Works", match: function (path) { return path.indexOf("how-it-works") !== -1; } },
